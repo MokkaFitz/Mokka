@@ -156,7 +156,7 @@ new ResizeObserver(taille).observe(cv);
 function boucle(n) {
   if ($('jeu').hidden || !qui) return; const dt = Math.min(.034, Math.max(0, (n - prec)/1000)), j = Jeux[qui]; prec = n;
   const suite = pause || j.maj(J, dt, !joue); g.clearRect(0, 0, cv.width, cv.height); j.dessin(J);
-  if (joue) { j.hud(J); if (!suite) fin() } rid = requestAnimationFrame(boucle);
+  if (joue) { j.hud(J); if (qui === 'prom') charge(); if (!suite) fin() } rid = requestAnimationFrame(boucle);
 }
 const lance = () => { cancelAnimationFrame(rid); prec = performance.now(); rid = requestAnimationFrame(boucle) };
 let niv = 0, pause = false;
@@ -179,7 +179,7 @@ function fin() {
   else { const r = M.lire('record-vol', 0), rec = n > r; M.ecrire('record-vol', Math.max(r, n)); titre = rec ? 'Record\u00a0!' : 'Encore une\u00a0?'; mot = Jeux[qui].fin(n) + (rec ? ' Mokka va en parler toute la semaine.' : ` Ton record : ${r}.`) }
   scene(false); neuf(); niveaux(); $('jt').textContent = titre; $('jp').textContent = mot; $('go').textContent = bouton; $('menu').hidden = false }
 $('niv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { Son.pop(); niv = +b.dataset.n; reprise = null; $('go').textContent = 'Jouer'; neuf(); niveaux() } };
-const arret = () => { if (!joue || qui !== 'prom') return; cmd({g: 0, d: 0, saut: 0, tient: 0}); marque(); scene(false); pause = true; niveaux(); $('jt').textContent = 'Pause câlin'; $('jp').textContent = 'Mokka ne bouge plus une moustache.'; $('go').textContent = 'Reprendre'; $('menu').hidden = false };
+const arret = () => { if (!joue || qui !== 'prom') return; cmd({g: 0, d: 0, saut: 0, tient: 0, lance: 0}); marque(); scene(false); pause = true; niveaux(); $('jt').textContent = 'Pause câlin'; $('jp').textContent = 'Mokka ne bouge plus une moustache.'; $('go').textContent = 'Reprendre'; $('menu').hidden = false };
 $('stop').onclick = arret;
 $('cartes').onclick = e => { const b = e.target.closest('button'); if (b) { Son.pop(); menu(b.dataset.j) } };
 $('autres').onclick = () => { Son.pop(); choix() };
@@ -194,10 +194,13 @@ let pivot = 0, doigt = null; const sens = e => { const x = e.clientX - pivot; if
 $('dir').onpointerdown = e => { e.preventDefault(); try { $('dir').setPointerCapture(e.pointerId) } catch {} doigt = e.pointerId; pivot = ($('pg').getBoundingClientRect().left + $('pd').getBoundingClientRect().right)/2; sens(e) };
 $('dir').onpointermove = e => { if (e.pointerId === doigt) sens(e) };
 $('dir').onpointerup = $('dir').onpointercancel = e => { if (e.pointerId !== doigt) return; doigt = null; cmd({g: 0, d: 0}); marque() };
+// La pelote : l'anneau du bouton montre la recharge
+const charge = () => { const p = Math.round((1 - J.pel/4)*40)/40; if (charge.p !== p) { charge.p = p; $('pl').firstChild.style.setProperty('--p', p); $('pl').classList.toggle('pret', p >= 1) } };
+$('pl').onpointerdown = e => { e.preventDefault(); cmd({lance: 1}) };
 const saute = v => { cmd(v ? {saut: 1, tient: 1} : {tient: 0}); marque() };
 $('ps').onpointerdown = e => { e.preventDefault(); try { $('ps').setPointerCapture(e.pointerId) } catch {} saute(true) }; $('ps').onpointerup = $('ps').onpointercancel = () => saute(false);
 $('pad').oncontextmenu = e => e.preventDefault(); $('pad').addEventListener('touchstart', e => e.preventDefault(), {passive: false});
-const touche = (e, v) => { if (!joue || e.repeat) return; const k = e.key; if (qui === 'vol') { if (k === ' ') { e.preventDefault(); Jeux.vol.appui(J, v) } return } if (k === 'ArrowLeft') cmd({g: v}); else if (k === 'ArrowRight') cmd({d: v}); else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); saute(v) } marque() };
+const touche = (e, v) => { if (!joue || e.repeat) return; const k = e.key; if (qui === 'vol') { if (k === ' ') { e.preventDefault(); Jeux.vol.appui(J, v) } return } if (k === 'ArrowLeft') cmd({g: v}); else if (k === 'ArrowRight') cmd({d: v}); else if (v && (k === 'x' || k === 'ArrowDown')) { e.preventDefault(); cmd({lance: 1}) } else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); saute(v) } marque() };
 addEventListener('keydown', e => touche(e, true)); addEventListener('keyup', e => touche(e, false));
 
 /* Navigation */
