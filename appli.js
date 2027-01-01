@@ -78,10 +78,13 @@ document.querySelectorAll('.bourse').forEach(e => { e.innerHTML = poissonnet + '
 $('rayon').onclick = e => { const t = e.target.closest('button'); if (!t) return; const k = t.dataset.k, b = bourse(), x = ARTICLES.find(a => a[0] === k), r = t.getBoundingClientRect();
   if (k && !b.a.includes(k)) { if (b.c < x[2]) { Son.pop(); $('mot').textContent = `Encore ${x[2] - b.c} croquettes. Mokka fait les yeux doux.`; return } b.c -= x[2]; b.a.push(k); b.porte = k; Son.or(); Son.miaou(); pluie(r.x + r.width/2, r.y + r.height/2, 14, ['etoile','coeur'], 170); $('mot').textContent = 'Adopté\u00a0! Mokka le porte partout, même en promenade.' }
   else { b.porte = k; Son.pop(); $('mot').textContent = k ? 'Très chic. Il fait semblant de ne pas le savoir.' : 'Une tenue différente chaque jour.' }
-  M.ecrire('bourse', b); habille(); boutique() };
+  M.ecrire('bourse', b); eveil = Date.now(); habille(); carte(); boutique() };
 $('range').onclick = () => $('boutique').close(); $('boutique').addEventListener('close', nouveauSticker);
 
 /* Accueil */
+// Sa journée : réveillé le matin, sieste, boîte en fin d'après-midi, couché le soir. Un gros câlin le réveille un moment.
+let eveil = 0; const moment = h => Date.now() - eveil < 9e4 ? 'face' : h < 6 || h >= 20 ? 'boule' : h < 13 ? 'face' : h < 16 ? 'boule' : h < 18 ? 'face' : 'carton';
+const FAIT = {boule: h => h >= 20 || h < 6 ? 'Chut, il dort. Caresse-le.' : 'C’est l’heure de la sieste.', carton: () => 'Il est dans sa boîte. Très occupé.', face: () => ''};
 let affiche, caresses = 0, calT, mot = 0;
 function aujourdhui() {
   const d = new Date(), h = d.getHours(), m = h < 6 || h >= 21 ? 'nuit' : h < 11 ? 'matin' : h < 18 ? 'jour' : 'soir';
@@ -90,13 +93,16 @@ function aujourdhui() {
   $('cal').innerHTML = d.getDate() + `<small>${d.toLocaleDateString('fr-FR', {month:'short'})}</small>`;
   habille(); montreBourse();
   const n = notes(), lundi = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7, 12);
-  $('sem').innerHTML = [...'LMMJVSD'].map((l, i) => { const c = jourCle(new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + i, 12)); return `<li class="${n[c] ? 'ok' : ''} ${c === affiche ? 'auj' : ''}">${ico('patte')}${l}</li>` }).join('');
+  $('sem').innerHTML = [...'LMMJVSD'].map((l, i) => { const c = jourCle(new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + i, 12)); const d = ico('patte') + l; return `<li class="${n[c] ? 'ok' : ''} ${c === affiche ? 'auj' : ''}">${n[c] ? `<button data-j="${c}" aria-label="Relire ${dateFr(c)}">${d}</button>` : d}</li>` }).join('');
   carte(); jauge();
+  const s = souvenir(); $('souv').hidden = !s;
 }
 const pattes = '<svg class="pt" viewBox="0 0 72 78"><use href="#patounes"/></svg><svg class="pt" viewBox="0 0 72 78"><use href="#patounes"/></svg>';
 let ouvert = M.lire('ouvert', '');
 function carte() {
-  const vu = ouvert === jourCle(); $('chat').classList.toggle('mini', !vu); $('img').src = vu ? 's-face.webp' : 's-coucou.webp'; $('tenue').style.display = vu ? '' : 'none';
+  const vu = ouvert === jourCle(); const h = new Date().getHours(), p = moment(h), c = vu && p !== 'face'; $('chat').classList.toggle('mini', !vu); $('auj').classList.toggle('couche', c); $('auj').classList.toggle('boite', p === 'carton'); $('zzz').hidden = !vu || p !== 'boule';
+  const src = vu ? `s-${p}.webp` : 's-coucou.webp'; if (!$('img').src.endsWith(src)) $('img').src = src; vu ? Vivant.montre($('viv'), $('img'), p) : Vivant.cache($('viv'), $('img')); $('tenue').style.display = vu && !c ? '' : 'none';
+  if (vu && FAIT[p](h)) $('salut').textContent = FAIT[p](h);
   if (vu) $('carte').innerHTML = pattes + `<div class="plie"><h2>Merci du jour</h2><p>${esc(merciDu())}</p></div><hr><div class="plie"><h2>Élan du jour</h2><p>${esc(elanDu())}</p></div>`;
   else $('carte').innerHTML = `<button class="sceau" id="ouvre">${ico('patte')}Chut… j’ai un mot pour toi</button>`;
 }
@@ -107,13 +113,27 @@ let px = 0, py = 0, der = 0;
 function caresse(x, y, force = 1) {
   const c = $('chat'); c.classList.add('calin'); clearTimeout(calT); calT = setTimeout(() => c.classList.remove('calin'), 900);
   Son.ronron(1.500); caresses += force; pluie(x, y, 2);
-  if (caresses >= 25) { caresses = 0; Son.miaou(); pluie(x, y, 16, ['coeur','etoile'], 210); $('salut').textContent = COUCOUS[mot++ % COUCOUS.length]; setTimeout(() => { if (!document.hidden) aujourdhui() }, 3200) }
+  if (caresses >= 25) { caresses = 0; Son.miaou(); pluie(x, y, 16, ['coeur','etoile'], 210); if ($('auj').classList.contains('couche')) { eveil = Date.now(); carte() } $('salut').textContent = COUCOUS[mot++ % COUCOUS.length]; setTimeout(() => { if (!document.hidden) aujourdhui() }, 3200) }
   jauge();
 }
-$('chat').onpointerdown = e => { px = e.clientX; py = e.clientY; caresse(px, py, 2) };
-$('chat').onpointermove = e => { if (!e.buttons && e.pointerType === 'mouse') return; if (Math.hypot(e.clientX - px, e.clientY - py) > 26 && performance.now() - der > 90) { px = e.clientX; py = e.clientY; der = performance.now(); caresse(px, py) } };
+const frotte = (e, dx, dy) => { const r = $('viv').hidden ? null : $('img').getBoundingClientRect(); if (r) Vivant.touche((e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height, dx/r.width, dy/r.height) };
+let lx = 0, ly = 0;
+$('chat').onpointerdown = e => { px = lx = e.clientX; py = ly = e.clientY; frotte(e, 0, 7); caresse(px, py, 2) };
+$('chat').onpointermove = e => { if (!e.buttons && e.pointerType === 'mouse') return; if (Math.hypot(e.clientX-lx, e.clientY-ly) > 7) { frotte(e, e.clientX-lx, e.clientY-ly); lx = e.clientX; ly = e.clientY } if (Math.hypot(e.clientX - px, e.clientY - py) > 26 && performance.now() - der > 90) { px = e.clientX; py = e.clientY; der = performance.now(); caresse(px, py) } };
 $('chat').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const r = $('chat').getBoundingClientRect(); caresse(r.x + r.width/2, r.y + r.height/2, 2) } };
 if (surIphone() && !installee() && !M.lire('astuce', false)) { const a = document.createElement('div'); a.className = 'ici'; a.innerHTML = 'Pour installer Mokka : dans Safari, touche Partager, puis «\u00a0Sur l’écran d’accueil\u00a0». Ouvre-le ensuite depuis son icône.<button>D’accord</button>'; a.querySelector('button').onclick = () => { M.ecrire('astuce', true); a.remove() }; $('ici').append(a) }
+
+/* Souvenirs : ses mercis reviennent, un an, un mois ou une semaine plus tard */
+const ilya = (a, m, j) => { const d = new Date(), q = new Date(d.getFullYear()-a, d.getMonth()-m, d.getDate()-j, 12); return (a || m) && q.getDate() !== d.getDate() ? '' : jourCle(q) };
+function souvenir(autre = 0) {
+  const n = notes(), vieux = Object.keys(n).filter(j => j <= ilya(0,0,7)).sort(); if (!vieux.length) return null;
+  if (!autre) for (const [k, t] of [[ilya(1,0,0),'Il y a un an'],[ilya(0,6,0),'Il y a six mois'],[ilya(0,3,0),'Il y a trois mois'],[ilya(0,1,0),'Il y a un mois'],[ilya(0,0,7),'Il y a une semaine']]) if (n[k]) return {j: k, t};
+  return {j: vieux[(jourNum()*7 + autre) % vieux.length], t: ''};
+}
+function montreJour(s, suite) { const n = notes()[s.j] || [], d = dateFr(s.j); $('mt').textContent = s.t || d[0].toUpperCase() + d.slice(1); $('ms').textContent = s.j === jourCle() ? 'Aujourd’hui, tu as dit merci pour' : 'Tu disais merci pour'; $('ml').innerHTML = n.map((t, i) => t ? `<li>${ico(['soleil','coeur','etoile'][i])}<span>${esc(t)}</span></li>` : '').join(''); $('mplus').hidden = !suite || Object.keys(notes()).filter(j => j <= ilya(0,0,7)).length < 2; if (!$('memo').open) $('memo').showModal() }
+let autreS = 0; $('souv').onclick = () => { autreS = 0; Son.pop(); Son.ronron(5, .7); montreJour(souvenir(), true) };
+$('mplus').onclick = () => { Son.pop(); montreJour(souvenir(++autreS), true) }; $('mok').onclick = () => $('memo').close(); $('memo').onclick = e => { if (e.target === $('memo')) $('memo').close() };
+$('sem').onclick = e => { const b = e.target.closest('button'); if (b) { Son.pop(); montreJour({j: b.dataset.j, t: ''}, false) } };
 
 /* Mercis */
 const champs = [0,1,2].map(i => $('g' + i)), TONS = ['#ffe7a8','#d5f2e3','#e6d9ff','#ffd9e4'], ICO = ['soleil','coeur','etoile'];
