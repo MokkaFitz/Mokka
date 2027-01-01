@@ -84,6 +84,8 @@ $('range').onclick = () => $('boutique').close(); $('boutique').addEventListener
 /* Accueil */
 // Sa journée : réveillé le matin, sieste, boîte en fin d'après-midi, couché le soir. Un gros câlin le réveille un moment.
 let eveil = 0; const moment = h => Date.now() - eveil < 9e4 ? 'face' : h < 6 || h >= 20 ? 'boule' : h < 13 ? 'face' : h < 16 ? 'boule' : h < 18 ? 'face' : 'carton';
+// La place est réservée avant que l'image arrive, pour que la page ne saute pas
+const FORME = {'face':'640/665','boule':'756/541','carton':'622/468','coucou':'641/957'}; for (const n of ['face','boule','carton']) new Image().src = `s-${n}.webp`;
 const FAIT = {boule: h => h >= 20 || h < 6 ? 'Chut, il dort. Caresse-le.' : 'C’est l’heure de la sieste.', carton: () => 'Il est dans sa boîte. Très occupé.', face: () => ''};
 let affiche, caresses = 0, calT, mot = 0;
 function aujourdhui() {
@@ -101,7 +103,7 @@ const pattes = '<svg class="pt" viewBox="0 0 72 78"><use href="#patounes"/></svg
 let ouvert = M.lire('ouvert', '');
 function carte() {
   const vu = ouvert === jourCle(); const h = new Date().getHours(), p = moment(h), c = vu && p !== 'face'; $('chat').classList.toggle('mini', !vu); $('auj').classList.toggle('couche', c); $('auj').classList.toggle('boite', p === 'carton'); $('zzz').hidden = !vu || p !== 'boule';
-  const src = vu ? `s-${p}.webp` : 's-coucou.webp'; if (!$('img').src.endsWith(src)) $('img').src = src; vu ? Vivant.montre($('viv'), $('img'), p) : Vivant.cache($('viv'), $('img')); $('tenue').style.display = vu && !c ? '' : 'none';
+  const src = vu ? `s-${p}.webp` : 's-coucou.webp'; $('img').style.aspectRatio = FORME[vu ? p : 'coucou']; if (!$('img').src.endsWith(src)) $('img').src = src; vu ? Vivant.montre($('viv'), $('img'), p) : Vivant.cache($('viv'), $('img')); $('tenue').style.display = vu && !c ? '' : 'none';
   if (vu && FAIT[p](h)) $('salut').textContent = FAIT[p](h);
   if (vu) $('carte').innerHTML = pattes + `<div class="plie"><h2>Merci du jour</h2><p>${esc(merciDu())}</p></div><hr><div class="plie"><h2>Élan du jour</h2><p>${esc(elanDu())}</p></div>`;
   else $('carte').innerHTML = `<button class="sceau" id="ouvre">${ico('patte')}Chut… j’ai un mot pour toi</button>`;

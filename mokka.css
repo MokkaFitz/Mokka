@@ -32,7 +32,7 @@ nav svg{width:33px;height:33px;transition:transform .3s cubic-bezier(.3,1.9,.5,1
 .nid{margin:auto 0 0;padding-top:8px;position:relative;display:grid;justify-items:center}
 .halo{position:absolute;top:-34px;width:360px;height:360px;border-radius:50%;background:repeating-conic-gradient(#ffffff70 0 12deg,#fff0 12deg 24deg);-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%);animation:tourne 60s linear infinite}@keyframes tourne{to{transform:rotate(1turn)}}
 #chat{--w:clamp(150px,50vh - 160px,min(250px,64vw));background:none;padding:0;width:var(--w);position:relative;margin-bottom:-9px;touch-action:none}
-#chat img{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 0 #4a2a6333);pointer-events:none}
+#chat img{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 5px 0 #4a2a6333);pointer-events:none}
 #tenue{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .resp{display:block;transform-origin:50% 100%;animation:resp 3.600s ease-in-out infinite}@keyframes resp{50%{transform:translateY(-4px) rotate(1.500deg)}}
 .calin .resp{animation:calin .38s ease-in-out infinite}@keyframes calin{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.03)}}
