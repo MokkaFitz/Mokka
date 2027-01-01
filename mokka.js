@@ -94,7 +94,7 @@ const jourNum = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMo
 // 43 et 41 n'ont aucun diviseur commun : la même paire ne revient qu'après 1 763 jours.
 const merciDu = (n = jourNum()) => MERCIS[n % MERCIS.length];
 const elanDu  = (n = jourNum()) => ELANS[n % ELANS.length];
-const dateFr = (c, o = {weekday:'long', day:'numeric', month:'long'}) => new Date(c + 'T12:00').toLocaleDateString('fr-FR', o);
+const dateFr = (c, o = {weekday:'long', day:'numeric', month:'long'}) => new Date(c + 'T12:00').toLocaleDateString('fr-FR', o).replace(/\b1 (?=\D)/, '1er ');
 
 function memoire(prefixe) {
   return {

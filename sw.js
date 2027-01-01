@@ -1,13 +1,9 @@
-// Ouverture immédiate depuis la copie du téléphone, mise à jour en arrière-plan pour la fois suivante.
-const C = 'mokka-2', F = ['./','index.html','mokka.css','mokka.js','appli.js','mokka.webmanifest','gluten.woff2','nunito.woff2','icone-180.png','icone-192.png',...['tete','coucou','assis','boule','chaton','patte','marche','tofu','plisse','dos'].map(n => `s-${n}.webp`)];
-addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))) });
+// Ouverture immédiate depuis la copie du téléphone. Changer le numéro de C installe toute la nouvelle version d'un coup.
+const C = 'mokka-3', F = ['./','index.html','mokka.css','mokka.js','jeux.js','appli.js','jeu.webp','v-prom.webp','v-vol.webp','v-pluie.webp','mokka.webmanifest','gluten.woff2','nunito.woff2','icone-180.png','icone-192.png',...['face','dodo','carton','coucou','assis','boule','chaton','patte','marche','tofu','plisse','dos'].map(n => `s-${n}.webp`)];
+// cache: 'reload' : sans lui, le navigateur peut ranger d'anciens fichiers avec les nouveaux.
+addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, {cache: 'reload'}))))) });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('mokka-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(registration.scope)) return;
-  e.respondWith(caches.open(C).then(async c => {
-    const garde = await c.match(e.request, {ignoreSearch: true});
-    const reseau = fetch(e.request).then(r => { if (r.status === 200) c.put(e.request, r.clone()); return r });
-    if (!garde) return reseau;
-    e.waitUntil(reseau.catch(() => {})); return garde;
-  }));
+  e.respondWith(caches.open(C).then(c => c.match(e.request, {ignoreSearch: true})).then(r => r || fetch(e.request)));
 });

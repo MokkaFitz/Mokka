@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mokka</title>
-<meta name="claude:search" content="Mokka, petit carnet de gratitude tenu par un chat roux, pour téléphone. Chaque matin il passe la tête au-dessus d’un mot à ouvrir, avec un merci et un élan ; on le caresse, on note trois mercis, on gagne des stickers et on joue à attraper du tofu. Style pastel, lilas et rose, stickers photo.">
+<meta name="claude:search" content="Mokka, petit carnet de gratitude tenu par un chat roux, pour téléphone. Chaque matin il passe la tête au-dessus d’un mot à ouvrir, avec un merci et un élan ; on le caresse, on note trois mercis, on gagne des stickers et on joue à trois petits jeux. Style pastel, lilas et rose, stickers photo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#c9b2f7">
 <link rel="manifest" href="mokka.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
@@ -14,7 +14,8 @@
   <ol class="sem" id="sem" aria-label="Ta semaine de mercis"></ol>
   <div class="nid">
     <div class="halo" aria-hidden="true"></div>
-    <button id="chat" aria-label="Caresser Mokka"><span class="resp"><img id="img" src="s-coucou.webp" alt="Mokka" draggable="false"><svg id="tenue" viewBox="0 0 643 625" aria-hidden="true"></svg></span></button>
+    <button id="chat" aria-label="Caresser Mokka"><span class="resp"><img id="img" src="s-coucou.webp" alt="Mokka" draggable="false"><svg id="tenue" viewBox="0 0 640 665" aria-hidden="true"></svg></span></button>
+    <button id="dur"><svg viewBox="0 0 40 40"><use href="#i-coeur"/><g transform="rotate(-28 20 14)"><rect x="9" y="9" width="22" height="9" rx="4.500" fill="#ffe3c2" stroke="#4a2a63" stroke-width="1.600"/><path d="M17 9v9M23 9v9" stroke="#e0b98c" stroke-width="1.300"/></g></svg>Dure journée ?</button>
     <div class="jauge" id="jauge" role="img" aria-label="Ronronomètre"></div>
     <div class="carte" id="carte"></div>
   </div>
@@ -27,9 +28,12 @@
     <label><svg viewBox="0 0 40 40"><use href="#i-etoile"/></svg><input id="g2" maxlength="160" placeholder="Un moment" aria-label="Merci pour un moment" enterkeyhint="done"></label>
     <button class="gros" id="garder"></button></form>
   <div id="liste"></div>
+  <div class="copie"><h2>Mettre à l’abri</h2><p id="ce" role="status"></p><div><button id="copier">Garder une copie</button><label>Remettre une copie<input type="file" id="remettre" accept=".txt,text/plain"></label></div><small>Choisis « Enregistrer dans Fichiers ».</small></div>
 </section>
-<section class="vue" id="jeu" hidden><canvas id="cv" aria-label="Jeu : attraper le tofu avec Mokka"></canvas>
-  <div class="menu" id="menu"><h2 id="jt">Pluie de tofu</h2><p id="jp">Glisse ton doigt : Mokka attrape le tofu et les croquettes. Attention aux concombres grognons&nbsp;!</p><button class="gros" id="go">Jouer</button></div></section>
+<section class="vue" id="jeu" hidden>
+  <div id="choix"><header><div><h1>On joue ?</h1><p>Mokka a déjà commencé.</p></div></header><div id="cartes"></div></div>
+  <canvas id="cv" aria-label="Jeu avec Mokka" hidden></canvas>
+  <div class="menu" id="menu" hidden><h2 id="jt"></h2><p id="jp"></p><div><button id="autres">Autres jeux</button><button class="gros" id="go">Jouer</button></div></div></section>
 <section class="vue" id="album" hidden>
   <header><div><h1>L’album</h1><p id="etat"></p></div></header>
   <div class="barre"><i id="prog"></i></div>
@@ -37,6 +41,7 @@
 </section>
 </main>
 <nav><button data-v="auj"><svg viewBox="0 0 40 40"><use href="#i-chat"/></svg>Mokka</button><button data-v="mercis"><svg viewBox="0 0 40 40"><use href="#i-coeur"/></svg>Mercis</button><button data-v="jeu"><svg viewBox="0 0 40 40"><use href="#i-tofu"/></svg>Jouer</button><button data-v="album"><svg viewBox="0 0 40 40"><use href="#i-etoile"/></svg>Album</button></nav>
+<dialog id="calin" aria-label="Un câlin de Mokka"><div id="dd"><i></i><i></i><img src="s-dodo.webp" alt="Mokka dort en souriant"></div><h2 id="ds" role="status"></h2><p id="dm"></p><button class="gros" id="mieux">Ça va un peu mieux</button><button id="encore">Un autre mot</button></dialog>
 <dialog id="zoom"><button id="zf" aria-label="Fermer"><img id="zi" alt=""><h2 id="zt"></h2><p id="zp"></p></button></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <g id="visage"><circle cx="14.500" cy="22" r="2.100" fill="#4a2a63"/><circle cx="25.500" cy="22" r="2.100" fill="#4a2a63"/><path d="M18 24q2 2.600 4 0" fill="none" stroke="#4a2a63" stroke-width="1.600" stroke-linecap="round"/><g fill="#ff7fa5" opacity=".75"><ellipse cx="11" cy="25.500" rx="2.400" ry="1.500"/><ellipse cx="29" cy="25.500" rx="2.400" ry="1.500"/></g></g>
@@ -48,5 +53,5 @@
   <g id="i-patte"><path d="M20 20c6 0 11 6 11 11 0 4-3 5-5.500 5-2 0-3.500-1-5.500-1s-3.500 1-5.500 1C12 36 9 35 9 31c0-5 5-11 11-11z"/><ellipse cx="7" cy="19" rx="4" ry="5.200" transform="rotate(-20 7 19)"/><ellipse cx="33" cy="19" rx="4" ry="5.200" transform="rotate(20 33 19)"/><ellipse cx="15" cy="10" rx="4.200" ry="5.800"/><ellipse cx="25" cy="10" rx="4.200" ry="5.800"/></g>
   <g id="patounes"><path d="M8 64V32Q8 6 36 6t28 26v32q0 10-28 10T8 64z" fill="#f0a052" stroke="#fff" stroke-width="9" paint-order="stroke"/><path d="M8 36Q8 6 36 6t28 30q-28 12-56 0z" fill="#ffe9cf"/><path d="M26 10v14M46 10v14" stroke="#c9742f" stroke-width="3.500" stroke-linecap="round"/><path d="M8 52q10 6 18 2M64 52q-10 6-18 2" stroke="#cf7430" stroke-width="6" fill="none" stroke-linecap="round"/></g>
 </defs></svg>
-<script src="mokka.js"></script><script src="appli.js"></script>
+<script src="mokka.js"></script><script src="jeux.js"></script><script src="appli.js"></script>
 </body></html>
