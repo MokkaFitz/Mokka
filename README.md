@@ -1,6 +1,6 @@
 # Mokka
 
-Un petit mot de Mokka chaque jour, un carnet de mercis, un album de stickers et trois petits jeux.
+Un petit mot de Mokka chaque jour, un carnet de mercis, un album de stickers et deux jeux.
 
 ## Installer sur iPhone
 
@@ -10,4 +10,4 @@ Un petit mot de Mokka chaque jour, un carnet de mercis, un album de stickers et 
 
 ## Modifier
 
-Les textes sont dans `mokka.js`, l’appli dans `appli.js`, les jeux dans `jeux.js`, le style dans `mokka.css`. Après une modification, augmenter le numéro `mokka-3` dans `sw.js`.
+Les textes sont dans `mokka.js`, l’appli dans `appli.js`, les jeux et leurs niveaux dans `jeux.js`, le style dans `mokka.css`. Après une modification, augmenter le numéro `mokka-3` dans `sw.js`.

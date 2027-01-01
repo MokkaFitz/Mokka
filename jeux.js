@@ -1,7 +1,7 @@
-// Les trois jeux. Objets en volume dans jeu.webp, décors peints une fois puis réutilisés.
+// Les deux jeux. Objets en volume dans jeu.webp, décors peints une fois puis réutilisés.
 // Chaque jeu : neuf() l'état, maj() un pas de temps, dessin(), appui(), score(). « robot » : Mokka joue seul.
 const Jeux = (() => {
-const E = '#4a2a63', SPR = {"arbre0":[0,0,265,447,53.1,165.8,2.5],"arbre1":[269,0,265,447,53.1,165.8,2.5],"arbre2":[538,0,265,447,53.1,165.8,2.5],"colline0":[807,0,496,402,123.9,195.1,2],"colline1":[0,451,496,402,123.9,195.1,2],"mokka9":[500,451,398,388,68.5,123.2,3],"mokka8":[902,451,431,380,84.6,120.1,3],"mokka3":[0,857,419,359,75.5,116.5,3],"mokka5":[423,857,458,352,88.6,116.7,3],"mokka7":[885,857,447,352,85.0,117.5,3],"mokka4":[0,1220,439,350,82.2,112.9,3],"mokka1":[443,1220,430,349,79.1,116.7,3],"mokka2":[877,1220,419,349,75.5,115.0,3],"mokka6":[0,1574,458,345,88.6,115.8,3],"mokka0":[462,1574,439,344,82.2,112.9,3],"sol":[905,1574,288,288,48.0,13.1,3],"concombre0":[1197,1574,99,217,21.1,69.9,3],"concombre1":[1300,1574,97,215,15.3,68.5,3],"carton":[0,1923,234,202,38.9,61.3,3],"buisson":[238,1923,370,182,60.3,58.1,3],"nuage":[612,1923,329,167,81.5,80.0,2],"bloc0":[945,1923,151,151,25.1,47.9,3],"bloc1":[1100,1923,151,151,25.1,47.9,3],"ile":[0,2129,414,144,69.0,5.1,3],"tofu":[418,2129,129,120,21.5,40.6,3],"poisson":[551,2129,212,119,40.2,20.6,3],"fleur0":[767,2129,69,119,10.9,36.0,3],"fleur1":[840,2129,69,119,10.9,36.0,3]};
+const E = '#4a2a63', SPR = {"maison":[0,0,426,572,85.1,220.5,2.5],"dome0":[430,0,401,521,100.2,253.6,2],"dome1":[835,0,401,521,100.2,253.6,2],"dome2":[0,576,401,521,100.2,253.6,2],"dome3":[405,576,401,521,100.2,253.6,2],"arbre0":[810,576,265,447,53.1,165.8,2.5],"arbre1":[1079,576,265,447,53.1,165.8,2.5],"arbre2":[0,1101,265,447,53.1,165.8,2.5],"herosv":[269,1101,210,290,39.8,97.0,3],"heros2":[483,1101,218,281,37.5,86.8,3],"heros6":[705,1101,230,281,42.0,85.5,3],"heros9":[939,1101,198,278,40.8,88.6,3],"heros3":[1141,1101,220,277,38.2,89.3,3],"heros7":[0,1552,228,276,41.3,88.0,3],"herosi1":[232,1552,197,276,37.0,89.6,3],"heros8":[433,1552,239,275,41.8,89.0,3],"herosi0":[676,1552,209,274,41.2,89.0,3],"herosi2":[889,1552,209,274,41.2,89.0,3],"heros0":[1102,1552,224,268,39.7,89.6,3],"heros4":[0,1832,224,265,39.7,89.6,3],"heros1":[228,1832,220,260,38.2,89.3,3],"heros5":[452,1832,228,253,41.3,88.0,3],"herosh":[684,1832,222,249,46.0,86.5,3],"sol0":[910,1832,240,240,40.0,10.9,3],"sol1":[1154,1832,240,240,40.0,10.9,3],"sol2":[0,2101,240,240,40.0,10.9,3],"fond0":[244,2101,240,240,40.0,40.0,3],"fond1":[488,2101,240,240,40.0,40.0,3],"fond2":[732,2101,240,240,40.0,40.0,3],"concombre0":[976,2101,99,217,21.1,69.9,3],"concombre1":[1079,2101,97,215,15.3,68.5,3],"carton":[1180,2101,234,202,38.9,61.3,3],"panneau":[0,2345,162,186,27.3,56.2,3],"buisson":[166,2345,370,182,60.3,58.1,3],"nuage":[540,2345,329,167,81.5,80.0,2],"bogue0":[873,2345,144,146,24.0,48.2,3],"bogue1":[1021,2345,144,146,24.0,48.4,3],"ile":[0,2535,360,125,60.0,4.5,3],"bloc0":[364,2535,120,120,20.0,40.0,3],"bloc1":[488,2535,120,120,20.0,40.0,3],"tofu":[612,2535,129,120,21.5,40.6,3],"brique":[745,2535,120,120,20.0,40.0,3],"grif0":[869,2535,86,120,14.3,40.0,3],"tofuor":[959,2535,129,120,21.5,40.6,3],"poisson":[1092,2535,212,119,40.2,20.6,3],"grif1":[1308,2535,120,119,20.0,39.7,3],"fleur0":[0,2664,69,119,10.9,36.0,3],"fleur1":[73,2664,69,119,10.9,36.0,3],"touffe0":[146,2664,289,112,48.1,31.6,3],"touffe1":[439,2664,289,112,48.1,31.6,3],"touffe2":[732,2664,289,112,48.1,31.6,3],"robot":[1025,2664,193,90,32.2,25.3,3],"coussin":[1222,2664,200,75,33.3,23.8,3]};
 const tete = new Image(), atlas = new Image(); tete.src = 's-face.webp'; atlas.src = 'jeu.webp';
 let g, L = 0, H = 0, bas = 0, encoche = 0;
 function spr(n, x, y, k = 1, a = 0) { if (!atlas.width) return; const [sx,sy,w,h,ox,oy,d] = SPR[n]; g.save(); g.translate(x,y); if (a) g.rotate(a); g.drawImage(atlas, sx, sy, w, h, -ox*k, -oy*k, w/d*k, h/d*k); g.restore() }
@@ -121,120 +121,176 @@ const vol = {
   score: s => s.pts, fin: n => `${n} point${n > 1 ? 's' : ''} de butin.`
 };
 
-/* ---------- La promenade : Mokka en volume, blocs à patte, cartons et concombres ---------- */
-const COTE = 48, MH = 66;
+/* ---------- La promenade : un jeu de plateforme, trois niveaux ---------- */
+// # sol, = brique, ? bloc à patte, L bloc lumière, k carton, g griffoir, i plateau (3 cases), m / v plateau mobile,
+// o croquette, G tofu d'or, c concombre, b bogue (pique !), r aspirateur, s coussin, P étape, > panneau, M maison
+const NIVEAUX = [
+ {nom: 'Le jardin', th: 0, m: [
+  ['              ','  >      o o o','##############','##############'],
+  ['      ?       ','              ','              ','          c   ','##############','##############'],
+  ['          G      ','                 ','                 ','   =?=?=         ','                 ','                 ','            c    ','#################','#################'],
+  ['         o     ','       o   o   ','               ','     g       g ','     g       g ','  o  g  c    g ','###############','###############'],
+  ['   o o   ','  o   o  ','         ','         ','###   ###','###   ###'],
+  ['       ooo        ','                  ','       i          ','                  ','   i         L    ','                  ','                  ','  P        c   c  ','##################','##################'],
+  ['      o o o      ','                 ','                 ','###   i      ####','###          ####','###          ####'],
+  ['         G          ','                    ','                    ','       ===          ','                    ','                    ','    o           ?   ','                    ','                    ','  s       c   b     ','####################','####################'],
+  ['              ###   ','           ######   ','   o o  #########   ','     ############   ','##################  ','##################  '],
+  ['   o o o     ','             ','             ','             ','   r         ','#############','#############'],
+  ['      G      ','    o   o    ','             ','             ','####     ####','####     ####'],
+  ['              M       ','######################','######################']]},
+ {nom: 'La forêt rousse', th: 1, m: [
+  ['             ','  >   o o o  ','#############','#############'],
+  ['     =?=?      ','               ','               ','          b    ','###############','###############'],
+  ['     G        ','              ','     i        ','              ','              ','  i       o o ','              ','          i   ','###           ','###           '],
+  ['        ###','     ######','  c  ######','###########','###########','###########'],
+  ['    o   o      ','               ','               ','    m          ','           ####','           ####'],
+  ['         ooo     ','                 ','         i       ','                 ','    o         g  ','              g  ','   s    b  c  g  ','#################','#################'],
+  ['  P   k      ','#############','#############'],
+  ['   o      o    ','               ','               ','##   ##   ##   ','##   ##   ##   ','##   ##   ##   '],
+  ['       G          ','                  ','     =====        ','                  ','                  ','                  ','  ?        L   o  ','                  ','                  ','       r          ','##################','##################'],
+  ['       o        ','                ','       v        ','                ','###         ####','###         ####'],
+  ['     g   g   g    ','     g b g c g    ','  c  g   g   g    ','##################','##################'],
+  ['          ooo         ','                      ','          G           ','                      ','                      ','  o    i          o   ','                      ','                      ','###     m       ######','###             ######','###             ######'],
+  ['               M       ','#######################','#######################']]},
+ {nom: 'La nuit des lucioles', th: 2, m: [
+  ['              ','  >    o o o  ','##############','##############'],
+  ['      r          ','#################','#################'],
+  ['    o    o    ','              ','              ','              ','##    k    ###','##         ###','##         ###'],
+  ['            G   ','                ','                ','           ##   ','           ##   ','  s     b  ##   ','################','################'],
+  ['   o     o     o    ','                    ','   i     i     i    ','                    ','                    ','                    ','##                ##','##                ##'],
+  ['  P      ','#########','#########'],
+  ['      =L=         ','                  ','                  ','  b   c   b   c   ','##################','##################'],
+  ['     o      o     ','                  ','     v      v     ','                  ','##              ##','##              ##'],
+  ['           =====   ','  o     g         G','       gg        ==','      ggg          ','  c  gggg   b      ','###################','###################'],
+  ['       m        ','                ','###         ####','###         ####'],
+  ['  r      r   ?  ','################','################'],
+  ['         G          ','                    ','         i          ','    i          i    ','                    ','                    ','##                ##','##                ##'],
+  ['  b    c       M       ','#######################','#######################']]}];
+const T = 40, THEMES = [
+ {ciel: ['#2f9ff2','#86d2ff','#e6f8ff'], voile: '#dff4ff', eau: ['#7fd0f5','#2f7fc4'], herbe: '#c8f56c', arb: [2,2,0,1], d: 1},
+ {ciel: ['#f0785a','#ffb27a','#ffe9b8'], voile: '#ffdcae', eau: ['#e89a78','#a8503f'], herbe: '#ffe45e', arb: [0,1,0,0], d: 1},
+ {ciel: ['#1c1a54','#4b3b94','#a06cc0'], voile: '#5a4aa6', eau: ['#4a3f92','#1d1850'], herbe: '#a9cdfa', arb: [2,1,2,2], d: 0}];
 const prom = {
-  titre: 'La promenade', aide: 'Touche pour sauter, deux fois pour aller plus haut. Tape les blocs par en dessous et saute sur les concombres\u00a0!',
-  neuf: () => ({d: 0, y: 0, py: 0, v: 0, sol: true, sauts: 0, t: 0, vies: 3, pts: 0, inv: 0, pouv: 0, bulle: false, ec: 0, nx: 520, trous: [], objs: [], part: [], txt: [], der: -1}),
-  // Une petite scène après l'autre, de plus en plus serrées
-  suite(s) {
-    const x = s.nx, O = s.objs, v = this.vit(s), dur = Math.min(1, s.t/70), R = Math.random; let w = 200, k;
-    const arc = (c, h, n = 5, e = 42) => { for (let i = 0; i < n; i++) { const q = i/(n-1)*2-1; O.push({k:'poisson', x: c + q*e*(n-1)/2, y: h + (1-q*q)*52, i}) } };
-    do k = s.nx < 700 ? 0 : 1 + Math.floor(R()*(dur > .15 ? 9 : 5)); while (k === s.der); s.der = k;
-    if (k === 0) { O.push(...[0,1,2,3].map(i => ({k:'poisson', x: x+i*44, y: 34, i}))); w = 180 }
-    else if (k === 1) { O.push({k:'carton', x: x+20, y: 0}); arc(x+20, 76); w = 130 }
-    else if (k === 2) { O.push({k:'concombre', x: x+60, y: 0}); w = 120 }
-    else if (k === 3) { const l = v*.40; s.trous.push({a: x, b: x+l}); arc(x+l/2, 62, 5, 42); w = l + 40 }
-    else if (k === 4) { for (let i = 0; i < 3; i++) O.push({k:'bloc', x: x+70+i*47, y: 122, c: i === 1 ? (R() < .32 ? 'lumiere' : R() < .55 ? 'tofu' : 'poisson') : 'poisson'}); w = 240 }
-    else if (k === 5) { O.push({k:'ile', x: x+130, y: 142}, {k:'tofu', x: x+130, y: 176, i: 0}, {k:'poisson', x: x+88, y: 170, i: 1}, {k:'poisson', x: x+172, y: 170, i: 2}); if (dur > .25) O.push({k:'concombre', x: x+170, y: 0}); w = 250 }
-    else if (k === 6) { O.push({k:'carton', x: x, y: 0}, {k:'carton', x: x+48, y: 0}, {k:'carton', x: x+48, y: 42}); O.push({k:'tofu', x: x+48, y: 120, i: 0}); w = 170 }
-    else if (k === 7) { const l = v*.95; s.trous.push({a: x, b: x+l}); O.push({k:'ile', x: x+l/2, y: 26}); arc(x+l/2, 84, 3, 46); w = l + 50 }
-    else if (k === 8) { O.push({k:'concombre', x: x+40, y: 0}, {k:'concombre', x: x+40+v*.62, y: 0}); w = v*.62 + 110 }
-    else { O.push({k:'bloc', x: x+90, y: 122, c: 'tofu'}, {k:'concombre', x: x+190, y: 0}); w = 230 }
-    s.nx += w + v*(1 - dur*.35);
+  titre: 'La promenade', aide: 'Saute sur les concombres, mais jamais sur les bogues\u00a0: ça pique\u00a0! Trouve les trois tofus d’or et ramène Mokka à la maison.', noms: NIVEAUX.map(n => n.nom),
+  neuf(n = 0, cp = null) {
+    const N = NIVEAUX[n], h = Math.max(12, ...N.m.map(b => b.length)), c = Array.from({length: h}, () => []), ent = [], iles = [], deco = []; let w = 0;
+    for (const b of N.m) { const l = b[0].length; if (b.some(r => r.length !== l)) throw Error(`Niveau ${n}, bloc en colonne ${w}`); for (let r = 0; r < h; r++) { const t = b[r - h + b.length] || ' '.repeat(l); for (let i = 0; i < l; i++) { const k = t[i], x = (w+i)*T, y = (r+1)*T; let sol = null;
+      if ('#=?Lkg'.includes(k)) sol = k; else if ('imv'.includes(k)) iles.push({k, x, x0: x, y: y-T, y0: y-T, dx: 0, w: 3*T, f: w}); else if (k === 'o' || k === 'G') ent.push({k, x: x+T/2, y: y-T/2, i: w+i, n: k === 'G' ? ent.filter(e => e.k === 'G').length : 0});
+      else if (k !== ' ') ent.push({k, x: x+T/2, y, x0: x, vx: {c:-40,b:-30,r:-85}[k] || 0, w: {c:15,b:17,r:30,s:30,P:17,M:24}[k] || 10, h: {c:58,b:42,r:18,s:18,P:34,M:50}[k] || 20}); c[r][w+i] = sol } } w += l }
+    // ordre des tofus d'or de gauche à droite
+    ent.filter(e => e.k === 'G').sort((a,b) => a.x-b.x).forEach((e, i) => e.n = i);
+    const d = cp || {x: 60, y: (h-2)*T}, or = cp?.or ? [...cp.or] : [0,0,0]; for (const e of ent) { if (e.k === 'P' && cp && e.x === cp.x) e.ok = 1; if (e.k === 'G' && or[e.n]) e.fin = 1 }
+    return {n, c, lg: w, h, ent: ent.filter(e => !e.fin), iles, x: d.x, y: d.y, vx: 0, vy: 0, sens: 1, sol: true, sauts: 0, coyote: 0, tampon: 0, pas: 0, t: 0, vies: 3, inv: 0, pouv: 0, assomme: 0, ec: 0, croq: cp?.croq || 0, or, cp, sur: {x: d.x, y: d.y}, sortie: 0, gagne: false, cam: Math.max(0, d.x-150), cy: 0, part: [], txt: [], cmd: {g: 0, d: 0, saut: 0, tient: 0}, muet: false};
   },
-  vit: s => Math.min(330, 195 + s.t*1.900) * (s.pouv > 0 ? 1.300 : 1),
-  saute(s, muet) { if (s.sol || s.sauts < 2) { s.v = s.sol ? 650 : 560; s.sauts = s.sol ? 1 : 2; s.sol = false; s.ec = .14; s.bulle = false; this.pouf(s, s.d, s.y, 5); if (!muet) Son.saut() } },
-  pouf(s, x, y, n, c = ['#ffffffdd']) { for (let i = 0; i < n; i++) s.part.push({x, y: y+4, vx: (Math.random()-.5)*190, vy: 30+Math.random()*130, t: 0, r: 4+Math.random()*6, c: c[i % c.length]}) },
-  dit(s, x, y, m, c = '#fff', g = 26) { s.txt.push({x, y, s: m, t: 0, c, g}) },
-  maj(s, dt, robot) {
-    const v = this.vit(s), mx = L*.27, avant = s.y; s.t += dt; s.d += v*dt; s.inv -= dt; s.ec -= dt; if (s.pouv > 0 && (s.pouv -= dt) <= 0) s.inv = Math.max(s.inv, 1);
-    while (s.nx < s.d + L + 260) this.suite(s);
-    const surTrou = s.trous.some(t => s.d > t.a+12 && s.d < t.b-12);
-    s.v -= (s.bulle ? 260 : 1780)*dt; if (s.bulle) s.v = Math.max(surTrou ? 0 : -110, s.v); s.y += s.v*dt;
-    // Sur quoi il se pose
-    let appui = surTrou ? -1e9 : 0;
-    for (const o of s.objs) { if (o.vole) continue; const dx = Math.abs(o.x - s.d), h = o.k === 'carton' ? o.y+41 : o.k === 'bloc' ? o.y+47 : o.k === 'ile' ? o.y : null; if (h !== null && dx < (o.k === 'ile' ? 82 : 37) && avant >= h-9 && h > appui) appui = h }
-    const volait = !s.sol; s.sol = false;
-    if (s.v <= 0 && s.y <= appui && avant >= appui-14) { s.y = appui; s.v = 0; s.sol = true; s.sauts = 0; s.bulle = false; if (volait) { s.ec = -.12; this.pouf(s, s.d, s.y, 4) } }
-    else if (!s.sauts && volait) s.sauts = 1;
-    if (s.y < -130) { s.vies--; s.y = 250; s.v = 0; s.inv = 2.400; s.bulle = true; s.sauts = 1; this.dit(s, mx, bas-200, 'Oups\u00a0!', '#ffd1de', 34); if (!robot) { Son.ouille(); Son.miaou() } }
-    const mal = o => { if (s.pouv > 0) { o.vole = 1; o.vx = 260; o.vy = 420; s.pts += 2; this.dit(s, mx+40, bas-170, '+2', '#ffe27a'); if (!robot) Son.pop() } else if (s.inv <= 0) { s.vies--; s.inv = 1.700; o.vole = 1; o.vx = 120; o.vy = 330; this.dit(s, mx, bas-190, 'Aïe\u00a0!', '#ffd1de', 34); this.pouf(s, o.x, o.y+20, 7); if (!robot) Son.ouille() } };
-    for (const o of s.objs) {
-      if (o.vole) { o.x += (o.vx + v)*dt; o.vy -= 1500*dt; o.y += o.vy*dt; o.a = (o.a || 0) + dt*9; continue }
-      const dx = o.x - s.d, ax = Math.abs(dx); if (o.k === 'concombre' && !o.plat && dx < L) o.x -= 26*dt;
-      if (o.b > 0) o.b -= dt; if (o.plat) { o.plat -= dt; if (o.plat <= 0) o.fin = 1; continue }
-      if (o.k === 'carton') { if (ax < 36 && s.y < o.y+30 && s.y+MH > o.y+6) mal(o) }
-      else if (o.k === 'concombre') { if (ax < 36 && s.y < 58) { if (s.v < -40 && avant > 22 && s.pouv <= 0) { o.plat = .45; s.v = 520; s.sauts = 1; s.pts += 3; this.dit(s, mx+20, bas-120-s.y, 'Boing\u00a0! +3', '#d8ff9e'); this.pouf(s, o.x, 20, 7, ['#9be36b','#ffffff']); if (!robot) Son.or() } else mal(o) } }
-      else if (o.k === 'bloc') { if (!o.vide && ax < 42 && s.v > 0 && s.y+MH+8 >= o.y && avant < o.y) { o.vide = 1; o.b = .22; s.v = -60; if (o.c === 'lumiere') { s.objs.push({k:'lumiere', x: o.x+60, y: o.y+80, i: 0}); this.dit(s, mx+50, bas-250, 'Oh, la lumière\u00a0!', '#fff6c2', 24); if (!robot) Son.or() } else { const p = o.c === 'tofu' ? 5 : 1; s.pts += p; s.part.push({x: o.x, y: o.y+50, vx: 0, vy: 330, t: 0, spr: o.c}); this.dit(s, mx+(o.x-s.d), bas-230, '+'+p); if (!robot) p > 1 ? Son.or() : Son.pop() } } }
-      else if (o.k !== 'ile' && ax < 44 && Math.abs(s.y+36 - o.y) < 52) { o.fin = 1; if (o.k === 'lumiere') { s.pouv = 7; this.dit(s, mx+30, bas-210, 'À toute vitesse\u00a0!', '#ffe27a', 30); if (!robot) { Son.or(); Son.miaou() } } else { const p = o.k === 'tofu' ? 5 : 1; s.pts += p; if (p > 1) this.dit(s, mx+40, bas-130-s.y, '+5', '#ffe27a'); this.pouf(s, o.x, o.y-6, 4, ['#ffe27a','#fff']); if (!robot) p > 1 ? Son.or() : Son.note(880, .07, 'sine', .1, 1320) } }
+  son(s, n, ...a) { if (!s.muet) Son[n](...a) },
+  plein: (s, i, j) => i < 0 || i >= s.lg || j >= 0 && j < s.h && !!s.c[j][i] && s.c[j][i] !== 'X',
+  pouf(s, x, y, n, c = ['#ffffffdd'], f = 1) { if (!s.muet) for (let i = 0; i < n; i++) s.part.push({x, y, vx: (Math.random()-.5)*190*f, vy: -30-Math.random()*150*f, t: 0, r: 4+Math.random()*6, c: c[i % c.length]}) },
+  dit(s, x, y, m, c = '#fff', g = 26) { if (!s.muet) s.txt.push({wx: x, wy: y, s: m, t: 0, c, g}) },
+  mal(s) { if (s.inv > 0 || s.pouv > 0) return; s.vies--; s.inv = 1.700; s.assomme = .28; s.vx = -s.sens*210; s.vy = -340; s.sol = false; this.dit(s, s.x, s.y-80, 'Aïe\u00a0!', '#ffd1de', 32); this.son(s, 'ouille') },
+  cogne(s, i, j) {
+    const k = s.c[j][i], x = i*T+T/2, y = j*T;
+    if (k === '=') { s.c[j][i] = null; if (!s.muet) for (const [a,b] of [[-1,-1],[1,-1],[-1,0],[1,0]]) s.part.push({x: x+a*9, y: y+20, vx: a*110, vy: -260+b*130, t: 0, brique: 1, a: a*3}); this.son(s, 'note', 190, .1, 'square', .07, 90) }
+    else if (k === '?' || k === 'L') { s.c[j][i] = 'U'; (s.bosse ||= []).push({i, j, t: .2}); if (k === 'L') { s.ent.push({k: 'l', x, y: y-34}); this.son(s, 'or') } else { this.gagne(s, 3); if (!s.muet) for (const a of [-60,0,60]) s.part.push({x, y: y-8, vx: a, vy: -330, t: 0, spr: 1}); this.dit(s, x, y-40, '+3', '#ffe27a'); this.son(s, 'pop') } }
+    else if (k !== '#') this.son(s, 'note', 150, .07, 'triangle', .1, 110);
+  },
+  gagne(s, n) { const a = Math.floor(s.croq/25); s.croq += n; if (Math.floor(s.croq/25) > a && s.vies < 3) { s.vies++; this.dit(s, s.x, s.y-90, 'Un câlin\u00a0!', '#ffb3cc', 30); this.son(s, 'miaou') } },
+  // Un pas de physique. k : commandes {g, d, saut (à l'appui), tient}
+  pas(s, k, dt) {
+    s.t += dt; s.inv -= dt; s.assomme -= dt; s.coyote -= dt; s.tampon -= dt; if (s.pouv > 0) s.pouv -= dt; if (k.saut) { s.tampon = .13; k.saut = 0 }
+    const dir = s.assomme > 0 ? 0 : (k.d ? 1 : 0) - (k.g ? 1 : 0), max = s.pouv > 0 ? 275 : 215; if (dir) s.sens = dir;
+    s.vx += Math.max(-1, Math.min(1, (dir*max - s.vx)/60)) * (s.sol ? 1700 : 1250) * dt; if (!dir && Math.abs(s.vx) < 14) s.vx = 0;
+    // Plateaux mobiles : ils emportent Mokka
+    for (const p of s.iles) { const x = p.x, y = p.y; if (p.k === 'm') p.x = p.x0 + Math.sin(s.t*1.100 + p.f)*64; if (p.k === 'v') p.y = p.y0 + Math.sin(s.t*1.200 + p.f)*58; p.dx = p.x-x; if (s.porte === p) { s.x += p.dx; s.y = p.y } p.av = y }
+    if (s.porte?.k === 'r') s.x += s.porte.vx*dt;
+    if (s.tampon > 0 && s.assomme <= 0 && (s.sol || s.coyote > 0 || s.sauts < 2)) { const un = s.sol || s.coyote > 0; s.vy = un ? -690 : -590; s.sauts = un ? 1 : 2; s.sol = false; s.porte = null; s.coyote = s.tampon = 0; s.ec = .14; this.pouf(s, s.x, s.y, 5); this.son(s, 'saut') }
+    if (!k.tient && s.vy < -260 && !s.lance) s.vy += 2600*dt;
+    s.vy = Math.min(760, s.vy + (s.vy < 0 ? 1850 : 2050)*dt); if (s.vy > 0) s.lance = false;
+    // Horizontal
+    s.x += s.vx*dt; const R = 15, HM = 64; for (const c of [-1,1]) { const i = Math.floor((s.x + c*R)/T); for (const y of [s.y-2, s.y-HM/2, s.y-HM+5]) if (this.plein(s, i, Math.floor(y/T))) { s.x = c > 0 ? i*T - R - .01 : (i+1)*T + R + .01; if (s.vx*c > 0) s.vx = 0; break } }
+    // Vertical
+    const av = s.y, etait = s.sol; s.y += s.vy*dt; s.sol = false; let sous = null;
+    if (s.vy >= 0) {
+      const j = Math.floor(s.y/T); if (Math.floor((av-.5)/T) < j || av <= j*T+.5) for (const x of [s.x-R+3, s.x+R-3, s.x]) if (this.plein(s, Math.floor(x/T), j)) { s.y = j*T; s.sol = true; if (s.c[j]?.[Math.floor(s.x/T)] === '#') sous = '#' }
+      let p = null; if (!s.sol) for (const q of s.iles) if (s.x > q.x-8 && s.x < q.x+q.w+8 && av <= Math.max(q.y, q.av)+7 && s.y >= q.y-2) { s.y = q.y; s.sol = true; p = q }
+      if (!s.sol) for (const e of s.ent) if (e.k === 'r' && !e.vole && Math.abs(e.x-s.x) < e.w+10 && av <= e.y-e.h+8 && s.y >= e.y-e.h-1) { s.y = e.y-e.h; s.sol = true; p = e }
+      s.porte = p; if (s.sol) { if (!etait && s.vy > 300) { s.ec = -.12; this.pouf(s, s.x, s.y, 4) } s.vy = 0; s.sauts = 0 } else if (etait) { s.coyote = .09; s.sauts = Math.max(s.sauts, 1) }
+    } else { s.porte = null; const j = Math.floor((s.y-HM)/T), o = [s.x, s.x-R+4, s.x+R-4].map(x => Math.floor(x/T)).find(i => i >= 0 && i < s.lg && j >= 0 && this.plein(s, i, j)); if (o !== undefined) { s.y = (j+1)*T + HM; s.vy = 30; this.cogne(s, o, j) } }
+    if (sous && s.sol) { const i = Math.floor(s.x/T), j = Math.floor(s.y/T); if (s.c[j]?.[i-1] === '#' && s.c[j]?.[i+1] === '#' && s.inv <= 0) s.sur = {x: s.x, y: s.y} }
+    if (s.y > s.h*T+110) { s.vies--; if (!s.muet) { Son.ouille(); Son.miaou() } Object.assign(s, {x: s.sur.x, y: s.sur.y-4, vx: 0, vy: 0, inv: 2.200, sauts: 0, porte: null}); this.dit(s, s.x, s.y-90, 'Oups\u00a0!', '#ffd1de', 32) }
+    if (s.bosse) s.bosse = s.bosse.filter(b => (b.t -= dt) > 0);
+    for (const e of s.ent) {
+      if (e.vole) { e.x += e.vx*dt; e.vy += 1500*dt; e.y += e.vy*dt; e.a = (e.a || 0) + dt*8; if (e.y > s.h*T+200) e.fin = 1; continue }
+      if (e.plat) { if ((e.plat -= dt) <= 0) e.fin = 1; continue }
+      const dx = s.x-e.x, ax = Math.abs(dx); if (ax > 560) continue;
+      if (e.vx) { e.x += e.vx*dt; const i = Math.floor((e.x + Math.sign(e.vx)*e.w)/T), j = Math.round(e.y/T); if (this.plein(s, i, j-1) || !this.plein(s, i, j)) { e.vx = -e.vx; e.x += e.vx*dt*2 } }
+      if (e.ec) e.ec = Math.max(0, e.ec-dt);
+      if (e.k === 'o' || e.k === 'G' || e.k === 'l') { if (ax < 30 && Math.abs(s.y-34-e.y) < 48) { e.fin = 1; if (e.k === 'o') { this.gagne(s, 1); this.pouf(s, e.x, e.y, 3, ['#ffe27a','#fff'], .6); this.son(s, 'note', 880, .07, 'sine', .1, 1320) } else if (e.k === 'G') { s.or[e.n] = 1; this.pouf(s, e.x, e.y, 14, ['#ffe27a','#fff','#ffb3cc']); this.dit(s, e.x, e.y-36, 'Tofu d’or\u00a0!', '#ffe27a', 30); if (!s.muet) { Son.or(); Son.note(1320, .25, 'triangle', .14, 1320, .18) } } else { s.pouv = 9; this.dit(s, s.x, s.y-90, 'La lumière\u00a0!!', '#fff3a0', 32); if (!s.muet) { Son.or(); Son.miaou() } } } }
+      else if (e.k === 's') { if (s.vy >= 0 && s.y >= e.y-e.h-4 && av <= e.y+2 && ax < e.w+8 && !e.ec) { s.y = e.y-e.h-2; s.vy = -1010; s.lance = true; s.sol = false; s.porte = null; s.sauts = 1; e.ec = .3; this.pouf(s, e.x, e.y-10, 6, ['#ffe27a','#fff']); this.dit(s, e.x, e.y-50, 'Boing\u00a0!', '#ffe27a'); this.son(s, 'note', 260, .25, 'sine', .2, 900) } }
+      else if (e.k === 'P') { if (!e.ok && ax < 30 && Math.abs(s.y-e.y) < 70) { e.ok = 1; s.cp = {x: e.x, y: e.y, or: [...s.or], croq: s.croq}; this.pouf(s, e.x, e.y-50, 12, ['#ff9fc4','#fff','#ffe27a']); this.dit(s, e.x, e.y-90, 'Étape\u00a0!'); this.son(s, 'or') } }
+      else if (e.k === 'M') { if (!s.sortie && ax < 26 && s.sol && Math.abs(s.y-e.y) < 20) { s.sortie = 1.500; s.vx = 0; this.pouf(s, e.x, e.y-60, 20, ['#ff9fc4','#fff','#ffe27a','#a9e7ff'], 1.700); if (!s.muet) [523,659,784,1047].forEach((f, i) => Son.note(f, .2, 'triangle', .16, f, i*.12)) } }
+      else if ('cbr'.includes(e.k) && ax < e.w+R && s.y > e.y-e.h && s.y-HM < e.y) {
+        const jette = () => { e.vole = 1; e.vx = s.sens*220; e.vy = -430 };
+        if (s.pouv > 0) { jette(); this.gagne(s, 1); this.son(s, 'pop') }
+        else if (e.k === 'c' && s.vy > 40 && s.y < e.y-e.h*.35) { e.plat = .45; s.vy = k.tient ? -620 : -430; s.lance = false; s.sauts = 1; this.gagne(s, 1); this.pouf(s, e.x, e.y-14, 7, ['#9be36b','#fff']); this.dit(s, e.x, e.y-60, 'Boing\u00a0!', '#d8ff9e'); this.son(s, 'or') }
+        else if (!(e.k === 'r' && (s.porte === e || s.y < e.y-e.h+9))) this.mal(s) }
     }
-    for (const p of s.part) { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy -= 420*dt }
-    if (s.pouv > 0 && !calme) s.part.push({x: s.d-34, y: s.y+20+Math.random()*50, vx: -60, vy: 40, t: .1, r: 5+Math.random()*5, c: ['#ffe27a','#ff9fc4','#a9e7ff'][Math.random()*3|0]});
-    s.part = s.part.filter(p => p.t < .6); s.txt = bulles(s.txt, dt); s.objs = s.objs.filter(o => !o.fin && o.x > s.d-L && o.y > -240); s.trous = s.trous.filter(t => t.b > s.d-L);
-    if (robot) { const a = s.d + v*.20, mur = s.objs.some(o => !o.vole && !o.plat && (o.k === 'carton' || o.k === 'concombre') && o.x > s.d-10 && o.x-44 < a && o.y+30 > s.y), tr = s.trous.some(t => a > t.a-4 && s.d < t.a+12); if (s.sol && (mur || tr) || !s.sol && s.sauts < 2 && s.v < -120 && (surTrou || s.objs.some(o => !o.vole && o.k === 'carton' && o.x > s.d-20 && o.x < s.d+80 && o.y+41 > s.y))) this.saute(s, 1); if (robot === true && (s.t > 45 || s.vies < 1)) Object.assign(s, this.neuf()) }
+    s.ent = s.ent.filter(e => !e.fin);
+  },
+  maj(s, dt, robot) {
+    if (robot === true) { s.t += dt; s.muet = true; for (const p of s.iles) { if (p.k === 'm') p.x = p.x0 + Math.sin(s.t*1.100+p.f)*64; if (p.k === 'v') p.y = p.y0 + Math.sin(s.t*1.200+p.f)*58 } s.cam = (1-Math.cos(Math.max(0, s.t-1.500)*.09))/2*Math.max(0, s.lg*T-L); return true }
+    if (s.sortie > 0) { s.sortie -= dt; s.t += dt; if (s.sortie <= .05) { s.gagne = true; return false } } else { for (let r = Math.min(dt, .05); r > 0; r -= 1/120) this.pas(s, s.cmd, Math.min(r, 1/120)) }
+    if (s.sol) s.marche = (s.marche || 0) + Math.abs(s.vx)*dt;
+    for (const p of s.part) { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += (p.brique ? 1100 : 420)*dt; if (p.brique) p.a += dt*7 } s.part = s.part.filter(p => p.t < (p.brique ? 1 : .6)); s.txt = bulles(s.txt, dt);
+    if (s.pouv > 0 && !calme) s.part.push({x: s.x-s.sens*30, y: s.y-12-Math.random()*44, vx: -s.sens*50, vy: -40, t: .1, r: 4+Math.random()*5, c: ['#ffe27a','#ff9fc4','#a9e7ff'][Math.random()*3|0]});
+    const but = Math.max(0, Math.min(s.lg*T-L, s.x - L*.5 + s.sens*L*.13)); s.cam += (but-s.cam)*Math.min(1, dt*4.500); const sy = this.ligne() - s.h*T + 2*T + s.y; s.cy += (Math.max(0, 190 - sy) - s.cy)*Math.min(1, dt*5);
     return s.vies > 0;
   },
+  ligne: () => H - Math.min(210, H*.27),
   dessin(s) {
-    const S = bas-62, d = s.d, mx = L*.27, X = x => mx + x - d;
-    const c = g.createLinearGradient(0,0,0,S); c.addColorStop(0,'#3fa9f5'); c.addColorStop(.55,'#8fd6ff'); c.addColorStop(1,'#e2f7ff'); g.fillStyle = c; g.fillRect(0,0,L,H);
-    const so = g.createRadialGradient(L*.85,S*.16,10,L*.85,S*.16,190); so.addColorStop(0,'#ffffffcc'); so.addColorStop(.2,'#fffbe08c'); so.addColorStop(1,'#fffbe000'); g.fillStyle = so; g.fillRect(0,0,L,S);
-    const file = (pas, vit, f) => { const o = d*vit, i0 = Math.floor((o-180)/pas); for (let i = i0; i*pas - o < L+180; i++) f(i*pas - o, ((i % 997) + 997) % 997) };
-    file(190, .07, (x, i) => { g.globalAlpha = .75; spr('nuage', x+40, S*(.44 + (i*29%40)/260), .44 + i%3*.06); g.globalAlpha = 1 }); file(250, .12, (x, i) => spr('nuage', x, S*(i%2 ? .18 : .33) + Math.sin(s.t*.7+i)*4, .74 + (i*13%5)*.12));
-    file(300, .18, (x, i) => spr('colline1', x, S+6, 1.620 + (i*7%4)*.14)); g.fillStyle = '#dff4ff55'; g.fillRect(0,0,L,S);
-    file(360, .30, (x, i) => spr('colline0', x+120, S+10, 1.180 + (i*11%4)*.12));
-    file(132, .55, (x, i) => { if (i%4) spr('arbre' + (i*5%7 < 3 ? 2 : i%2), x + (i*29%40), S+2, .66 + (i*17%5)*.07) });
-    const plat = x => !s.trous.some(t => x > t.a-46 && x < t.b+46), deco = (pas, f) => { for (let i = Math.floor((d-L)/pas); i*pas < d+L+80; i++) { const n = ((i%997)+997)%997, x = i*pas + n*53%70; if (plat(x)) f(X(x), n) } };
-    deco(170, (x, n) => { if (n%3) spr('buisson', x, S+1, .72 + n%4*.1) }); deco(64, (x, n) => { if (n*7%5 < 2) spr('fleur' + n%2, x, S+4, .8 + n%3*.12) });
-    // Le sol, avec ses trous
-    const bords = [...s.trous].sort((a,b) => a.a-b.a); let a = d-L; const bouts = []; for (const t of bords) { bouts.push([a, t.a]); a = t.b } bouts.push([a, d+2*L]);
-    for (const t of bords) { const l = g.createLinearGradient(0,S,0,H); l.addColorStop(0,'#3a7fc455'); l.addColorStop(1,'#1f4f9a'); g.fillStyle = l; g.fillRect(X(t.a)-20, S+4, t.b-t.a+40, H) }
-    for (const [u, w] of bouts) { const x0 = Math.max(-40, X(u)), x1 = Math.min(L+40, X(w)); if (x1 <= x0) continue; g.save(); g.beginPath(); const y0 = S-13; g.moveTo(x0, H); g.lineTo(x0, y0+16); g.quadraticCurveTo(x0, y0, x0+16, y0); g.lineTo(x1-16, y0); g.quadraticCurveTo(x1, y0, x1, y0+16); g.lineTo(x1, H); g.clip();
-      const l = g.createLinearGradient(0,S+80,0,H+40); l.addColorStop(0,'#c37a44'); l.addColorStop(1,'#8a4f2c'); g.fillStyle = l; g.fillRect(x0, S+70, x1-x0, H); const [sx,sy,sw,sh] = SPR.sol; for (let i = Math.floor((x0-mx+d)/96); X(i*96) < x1; i++) g.drawImage(atlas, sx, sy, sw, sh, Math.round(X(i*96)*2)/2, S-13, 96.500, 96);
-      for (const [x, e] of [[x0,1],[x1,-1]]) { const o = g.createLinearGradient(x,0,x+e*18,0); o.addColorStop(0,'#5b2e1455'); o.addColorStop(1,'#5b2e1400'); g.fillStyle = o; g.fillRect(Math.min(x,x+e*18), S+8, 18, H) } g.restore() }
-    // Ombres puis objets
-    const ombre = (x, y, r, a = .2) => { g.globalAlpha = a; rond(x, y, r, r*.17, '#173b1c'); g.globalAlpha = 1 };
-    for (const o of s.objs) { const x = X(o.x), y = S - o.y; if (x < -140 || x > L+140) continue; const fl = Math.sin(s.t*4 + (o.i || 0)*.7)*4;
-      if (o.k === 'carton') { if (!o.vole && !o.y) ombre(x, S+4, 32); spr('carton', x, y+3, .88, o.a) }
-      else if (o.k === 'concombre') { if (!o.vole) ombre(x, S+3, 20); g.save(); g.translate(x, y+2); if (o.plat) g.scale(1.350, .32); spr('concombre' + (Math.floor(s.t*5)%2), 0, 0, 1, o.a); g.restore() }
-      else if (o.k === 'bloc') spr('bloc' + (o.vide ? 1 : 0), x, y - (o.b > 0 ? Math.sin((.22-o.b)/.22*Math.PI)*13 : 0), 1.020);
-      else if (o.k === 'ile') { ombre(x, S+4, 60, .12); spr('ile', x, y+2) }
-      else if (o.k === 'lumiere') lumiere(x, y + fl, 21, s.t);
-      else { const e = Math.cos(s.t*3 + (o.i||0)*.5); g.save(); g.translate(x, y+fl); if (o.k === 'tofu') { halo(0, -2, 38); spr('tofu', 0, 20, .95, e*.1) } else spr('poisson', 3, 0, .60, e*.16); g.restore() } }
-    for (const p of s.part) { const q = 1 - p.t/.6; if (p.spr) spr(p.spr, X(p.x), S-p.y, p.spr === 'tofu' ? .8 : .8); else { g.globalAlpha = q; rond(X(p.x), S-p.y, p.r*(1.400-q*.4), p.r*(1.400-q*.4), p.c); g.globalAlpha = 1 } }
+    const N = NIVEAUX[s.n], th = THEMES[N.th], S = this.ligne(), d = Math.round(s.cam*2)/2, cy = Math.round(s.cy*2)/2, X = x => x-d, Y = y => S - (s.h-2)*T + y + cy, nuit = N.th === 2, fond = S + cy*.35;
+    const c = g.createLinearGradient(0,0,0,S); th.ciel.forEach((q, i) => c.addColorStop([0,.55,1][i], q)); g.fillStyle = c; g.fillRect(0,0,L,H);
+    if (nuit) { g.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const x = (i*83.700 - d*.02) % L; g.globalAlpha = .35 + .5*Math.abs(Math.sin(s.t*1.300+i*2)); g.beginPath(); g.arc(x < 0 ? x+L : x, (i*57) % (S*.62), i%7 ? 1.200 : 2.200, 0, 7); g.fill() } g.globalAlpha = 1; halo(L*.78, S*.2, 120, .6); rond(L*.78, S*.2, 30, 30, '#fff6d0'); rond(L*.78-10, S*.2-8, 6, 5, '#f0dfa8'); rond(L*.78+9, S*.2+8, 8, 7, '#f0dfa8') }
+    else { const so = g.createRadialGradient(L*.82,S*.17,10,L*.82,S*.17,210); so.addColorStop(0,'#ffffffee'); so.addColorStop(.16,'#fffbe09c'); so.addColorStop(1,'#fffbe000'); g.fillStyle = so; g.fillRect(0,0,L,S) }
+    const file = (pas, vit, f) => { const o = d*vit, i0 = Math.floor((o-200)/pas); for (let i = i0; i*pas-o < L+200; i++) f(i*pas-o, ((i%997)+997)%997) }, vl = g.createLinearGradient(0,S*.30,0,S*.62), voile = a => { g.globalAlpha = a; g.fillStyle = vl; g.fillRect(0,0,L,H); g.globalAlpha = 1 }; vl.addColorStop(0, th.voile+'00'); vl.addColorStop(1, th.voile);
+    file(230, .06, (x, i) => { g.globalAlpha = nuit ? .35 : .9; spr('nuage', x+40, fond*(.16 + (i*37%50)/110) + Math.sin(s.t*.5+i)*4, .5 + (i*13%5)*.11); g.globalAlpha = 1 });
+    file(128, .12, (x, i) => spr('dome'+(i*3+1)%4, x, fond+30, .78 + (i*7%5)*.13)); voile(nuit ? .55 : .34);
+    file(196, .24, (x, i) => spr('dome'+(i*5)%4, x+60, fond+40, .92 + (i*11%4)*.17)); voile(nuit ? .42 : .10);
+    file(112, .42, (x, i) => { if (i%5) spr('arbre'+th.arb[i*7%4], x + i*29%36, fond+34, .74 + (i*17%5)*.07) }); if (nuit) voile(.30);
+    { const l = g.createLinearGradient(0,S-20,0,H); l.addColorStop(0, th.eau[0]); l.addColorStop(1, th.eau[1]); g.fillStyle = l; g.fillRect(0, Y((s.h-1)*T)-22, L, H); g.fillStyle = '#ffffff66'; for (let x = -60-(d+s.t*14)%60; x < L; x += 60) { g.beginPath(); g.ellipse(x+30, Y((s.h-1)*T)-22, 34, 4, 0, 0, 7); g.fill() } }
+    const i0 = Math.max(0, Math.floor(d/T)-1), i1 = Math.min(s.lg-1, Math.ceil((d+L)/T)+1), sol = (i, j) => i < 0 || i >= s.lg || j >= s.h || s.c[j]?.[i] === '#', haut = i => { for (let j = 0; j < s.h; j++) if (s.c[j][i] === '#') return j; return -1 };
+    // Derrière : buissons, fleurs et herbes
+    for (let i = Math.max(0, i0-3); i <= Math.min(s.lg-1, i1+3); i++) { const j = haut(i); if (j < 0) continue; const n = (i*7919)%101, libre = haut(i-1) === j && haut(i+1) === j, x = X(i*T+20), y = Y(j*T); if (libre && n < 15 && !nuit) spr('buisson', x, y+6, .8 + n%3*.12); else if (libre && n < 46) spr('touffe'+N.th, x, y+4, .9 + n%3*.16); else if (n > 72) spr('fleur'+n%2, x + n%12, y+4, .8 + n%4*.1) }
+    // Terrain
+    const F = SPR['fond'+N.th], G = SPR['sol'+N.th], dern = Math.ceil((H - Y(0))/T);
+    for (let i = i0; i <= i1; i++) for (let j = 0; j <= dern; j++) { const x = X(i*T), y = Y(j*T), bas = j >= s.h; if (y > H || y < -T) continue; const k = bas ? (s.c[s.h-1][i] === '#' ? '#' : null) : s.c[j][i]; if (!k) continue;
+      if (k === '#') { g.drawImage(atlas, F[0]+(i%2)*120+.5, F[1]+(j%2)*120+.5, 119, 119, x, y, T+.5, T+.5); for (const [e, ou] of [[-1,x],[1,x+T]]) if (!(i+e >= 0 && i+e < s.lg ? (bas ? s.c[s.h-1][i+e] === '#' : s.c[j][i+e] === '#') : true)) { const l = g.createLinearGradient(ou,0,ou-e*14,0); l.addColorStop(0,'#3b1a1477'); l.addColorStop(1,'#3b1a1400'); g.fillStyle = l; g.fillRect(e < 0 ? x : x+T-14, y, 14, T) } }
+      else if (k === 'g') spr(s.c[j-1]?.[i] === 'g' ? 'grif0' : 'grif1', x+20, y+T);
+      else if (k === 'k') spr('carton', x+20, y+T, .84);
+      else { const b = s.bosse?.find(b => b.i === i && b.j === j), q = b ? Math.sin(b.t/.2*Math.PI)*11 : 0; spr(k === '=' ? 'brique' : k === 'U' ? 'bloc1' : 'bloc0', x+20, y+T-q) } }
+    for (let i = i0; i <= i1; i++) for (let j = 0; j < s.h; j++) if (s.c[j][i] === '#' && !sol(i, j-1)) { const x = X(i*T), y = Y(j*T), p = sol(i, j+1) ? 80 : 50; g.drawImage(atlas, G[0]+(i%2)*120+.5, G[1], 119, p*3, x, y-G[5], T+.5, p); for (const e of [-1,1]) if (!sol(i+e, j)) { const a = e < 0 ? x+2 : x+T-2; rond(a, y+1, 7, 11, th.herbe) } }
+    for (const p of s.iles) { const x = X(p.x+60); if (x > -90 && x < L+90) spr('ile', x, Y(p.y)+1) }
+    // Objets
+    const ombre = (x, y, r, a = .22) => { g.globalAlpha = a; rond(x, y, r, r*.17, '#1d1540'); g.globalAlpha = 1 };
+    for (const e of [...s.ent].sort((a, b) => 'M>Ps'.includes(b.k) - 'M>Ps'.includes(a.k))) { const x = X(e.x), y = Y(e.y); if (x < -170 || x > L+170) continue; const fl = Math.sin(s.t*3.500 + (e.i || 0)*.6)*3;
+      if (e.k === 'o') spr('poisson', x+2, y+fl, .60, Math.cos(s.t*2.600 + e.i*.5)*.14);
+      else if (e.k === 'G') { halo(x, y, 42 + Math.sin(s.t*4)*3); spr('tofuor', x, y+19+fl, .92, Math.sin(s.t*2)*.12) }
+      else if (e.k === 'l') lumiere(x, y + fl*2, 19, s.t);
+      else if (e.k === 'M') { if (nuit) halo(x, y-90, 190, .7); spr('maison', x, y+5) }
+      else if (e.k === '>') spr('panneau', x, y+4, .95);
+      else if (e.k === 's') { const q = e.ec ? 1 - Math.sin(e.ec/.3*Math.PI)*.45 : 1; ombre(x, y+2, 34); g.save(); g.translate(x, y+3); g.scale(2-q, q); spr('coussin', 0, 0); g.restore() }
+      else if (e.k === 'P') { ombre(x, y+2, 30); ligne([[x+15,y-20],[x+15,y-92]], '#fff3dc', 5); const v = Math.sin(s.t*5)*3; poly([[x+17,y-92],[x+54,y-80+v],[x+17,y-66]], e.ok ? '#ff5f96' : '#a79bbd'); spr('carton', x, y+3, .86) }
+      else { if (!e.vole) ombre(x, y+2, e.w+4); const f = Math.floor(s.t*5)%2; g.save(); g.translate(x, y+2); if (e.plat) g.scale(1.350, .32); if (e.k !== 'r' && e.vx > 0 && !e.vole) g.scale(-1, 1); spr(e.k === 'c' ? 'concombre'+f : e.k === 'b' ? 'bogue'+f : 'robot', 0, 0, 1, e.a); g.restore() } }
+    for (const p of s.part) { const q = 1 - p.t/.6, x = X(p.x), y = Y(p.y); if (p.brique) spr('brique', x, y+8, .42, p.a); else if (p.spr) spr('poisson', x, y, .55); else { g.globalAlpha = Math.max(0, q); rond(x, y, p.r*(1.400-q*.4), p.r*(1.400-q*.4), p.c); g.globalAlpha = 1 } }
     // Mokka
-    const sousTrou = s.trous.some(t => d > t.a && d < t.b); if (!sousTrou) ombre(mx, S+5, 36*Math.max(.4, 1-Math.max(0,s.y)/300), .26);
-    if (!(s.inv > 0 && Math.sin(s.t*34) > .35)) { const f = s.sol ? 'mokka' + Math.floor(s.d/17)%8 : s.v > -60 ? 'mokka8' : 'mokka9', e = s.ec > 0 ? 1 + s.ec*.9 : 1 - Math.max(0, -s.ec)*.9; if (s.ec < 0) s.ec = Math.min(0, s.ec + .03);
-      if (s.pouv > 0) { halo(mx, S-s.y-44, 84 + Math.sin(s.t*12)*6, s.pouv < 1.500 && Math.sin(s.t*20) > 0 ? .3 : 1); lumiere(mx+92+Math.sin(s.t*6)*6, S-s.y-34+Math.cos(s.t*9)*8, 13, s.t) }
-      g.save(); g.translate(mx, S-s.y+4); g.scale(2-e, e); spr(f, 0, 0, 1.060); g.restore();
-      if (s.bulle) { g.strokeStyle = '#ffffffcc'; g.lineWidth = 3; g.fillStyle = '#ffffff33'; g.beginPath(); g.arc(mx+4, S-s.y-44, 72, 0, 7); g.fill(); g.stroke(); rond(mx-24, S-s.y-88, 13, 7, '#ffffffbb') } }
-    dessBulles(s.txt);
+    const x = X(s.x), y = Y(s.y), dansMaison = s.sortie > 0 ? Math.max(0, s.sortie/1.500) : 1;
+    if (!(s.inv > 0 && Math.sin(s.t*34) > .35)) { const f = s.sortie ? 'herosv' : s.assomme > 0 ? 'herosh' : s.sol ? (Math.abs(s.vx) > 25 ? 'heros'+Math.floor((s.marche || 0)/12)%8 : 'herosi'+(s.t%3.400 > 3.220 ? 2 : Math.floor(s.t*1.800)%2)) : s.vy < 60 ? 'heros8' : 'heros9', e = s.ec > 0 ? 1+s.ec*.9 : 1+s.ec*1.100; s.ec *= .86;
+      if (s.sol) ombre(x, y+2, 27, .28*dansMaison); if (s.pouv > 0) { halo(x, y-32, 74+Math.sin(s.t*12)*6, s.pouv < 1.500 && Math.sin(s.t*20) > 0 ? .3 : 1); lumiere(x+s.sens*62, y-30+Math.cos(s.t*9)*8, 10, s.t) }
+      g.save(); g.globalAlpha = dansMaison; g.translate(x, y+4); g.scale(s.sens*(2-e)*(.6+.4*dansMaison), e*(.6+.4*dansMaison)); spr(f, 0, 0); g.restore() }
+    if (nuit) for (let i = 0; i < 12; i++) { const a = (i*97 - d*.8 + Math.sin(s.t*.6+i)*40) % (L+60), px = a < -30 ? a+L+60 : a, py = S - 40 - (i*53%260) + Math.sin(s.t*.9+i*2)*22; halo(px, py, 15, .35+.5*Math.abs(Math.sin(s.t*1.500+i))) }
+    for (const t of s.txt) { t.x = X(t.wx); t.y = Y(t.wy) } dessBulles(s.txt);
   },
-  appui(s, v) { if (v) this.saute(s); else if (s.v > 300 && s.sauts < 2) s.v = 300 }, hud(s) { compte(this.score(s)); coeurs(s.vies) },
-  score: s => s.pts + Math.floor(s.d/250), fin: n => `${n} point${n > 1 ? 's' : ''} de promenade.`
+  hud(s) { spr('poisson', 40, 36+encoche, .74); texte(s.croq, 66, 46+encoche, 32, '#fff', 'left'); for (let i = 0; i < 3; i++) { if (s.or[i]) spr('tofuor', 32+i*36, 89+encoche, .62); else { g.globalAlpha = .45; boite(20+i*36, 66+encoche, 24, 23, 7, '#fff'); g.globalAlpha = 1; g.strokeStyle = E; g.lineWidth = 2; g.stroke() } } coeurs(s.vies) },
+  appui() {}, score: s => s.croq, fin: n => `${n} croquette${n > 1 ? 's' : ''}.`
 };
-
-/* ---------- Pluie de tofu ---------- */
-const pluie = {
-  titre: 'Pluie de tofu', aide: 'Glisse ton doigt : Mokka attrape le tofu et les croquettes. Attention aux concombres grognons\u00a0!',
-  neuf: () => ({x: L/2, cx: L/2, pts: 0, vies: 3, t: 0, pro: .3, objs: [], txt: [], choc: 0, miam: 0, suite: 0}),
-  maj(s, dt, robot) {
-    s.t += dt; s.pro -= dt; s.choc -= dt; s.miam -= dt; const dur = Math.min(1, s.t/75), T = bas-46, haut = T-78;
-    if (robot) { const o = s.objs.filter(o => o.k !== 'c' && o.y < T-20).sort((a,b) => b.y-a.y)[0], c = s.objs.find(c => c.k === 'c' && c.y > haut-120 && Math.abs(c.x-s.x) < 66); s.cx = c ? (c.x > L/2 ? c.x-90 : c.x+90) : o ? o.x : L/2; if (s.t > 40 || s.vies < 1) Object.assign(s, this.neuf()) }
-    s.x += (s.cx - s.x) * Math.min(1, dt*(robot ? 7 : 16));
-    if (s.pro < 0) { s.pro = .98 - dur*.5; const a = Math.random(), c = .18 + dur*.2; s.objs.push({k: a < c ? 'c' : a < c+.12 ? 'o' : a < c+.145 && s.vies < 3 ? 'v' : 't', x: 34 + Math.random()*(L-68), y: -40, v: 180 + dur*230 + Math.random()*50, r: Math.random()*6}) }
-    for (const o of s.objs) { o.y += o.v*dt; if (!o.fin && o.y > haut && o.y < T-8 && Math.abs(o.x-s.x) < 58) { o.fin = 1; let m, c = '#fff';
-      if (o.k === 'c') { s.vies--; s.choc = .45; s.suite = 0; if (!robot) Son.ouille(); m = 'Pschh\u00a0!'; c = '#d8ff9e' } else { s.miam = .22; if (o.k === 'v') { s.vies++; if (!robot) Son.or(); m = 'Câlin\u00a0!'; c = '#ffd1de' } else { const p = o.k === 'o' ? 3 : 1; s.pts += p; if (!robot) p > 1 ? Son.or() : Son.pop(); m = '+' + p; if (p > 1) c = '#ffe27a' } } s.txt.push({x: o.x, y: haut-24, s: m, t: 0, c}) } }
-    s.objs = s.objs.filter(o => !o.fin && o.y < T+20); s.txt = bulles(s.txt, dt); return s.vies > 0;
-  },
-  dessin(s) {
-    const T = bas-46, x = s.x; fondCuisine(T, L/2); g.fillStyle = '#fff6ea55'; g.fillRect(0,0,L,T);
-    for (const o of s.objs) { const a = Math.sin(s.t*3 + o.r)*.3; if (o.k === 't') spr('tofu', o.x, o.y+22, 1.100, a); else if (o.k === 'o') spr('poisson', o.x+4, o.y, 1.120, a); else if (o.k === 'c') spr('concombre0', o.x, o.y+34, 1, a); else { g.save(); g.translate(o.x,o.y); g.rotate(a); g.scale(1.500,1.500); g.lineWidth = 2.500; g.strokeStyle = '#fff'; g.fillStyle = '#ff6f9c'; g.stroke(COEUR); g.fill(COEUR); g.restore() } }
-    const w = 150, h = w*665/640, e = s.miam > 0 ? 1.090 : 1; g.save(); g.beginPath(); g.rect(0,0,L,T+4); g.clip(); g.translate(x + (s.choc > 0 ? Math.sin(s.choc*70)*7 : 0), T+24); g.rotate(Math.max(-.2, Math.min(.2, (s.cx-s.x)/400))); g.scale(e, 2-e); if (tete.width) g.drawImage(tete, -w/2, -h, w, h); g.restore();
-    nappe(T); for (const d of [-44,44]) pattoune(x+d, T-11); dessBulles(s.txt);
-  },
-  appui(s, v, x) { if (v) this.bouge(s, x) }, bouge(s, x) { s.cx = Math.max(48, Math.min(L-48, x)) }, hud(s) { compte(s.pts); coeurs(s.vies) },
-  score: s => s.pts, fin: n => `${n} point${n > 1 ? 's' : ''} de gourmandise.`
-};
-return {vol, prom, pluie, cadre(ctx, l, h, b, e) { g = ctx; L = l; H = h; bas = b; encoche = e }, texte};
+return {vol, prom, cadre(ctx, l, h, b, e) { g = ctx; L = l; H = h; bas = b; encoche = e }};
 })();

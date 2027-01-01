@@ -16,7 +16,9 @@ const S = [
  ['dodo','Sourire de sieste',16,'Il rêve de toi. Ou de tofu.'],
  ['dos','Je connais le chemin',18,'Il ne connaît pas le chemin.'],
  ['face','Portrait officiel',21,'Encadré dans tous les bons salons.']];
-const CARTES = {prom: ['record-prom','Cours, saute, et tape les blocs !'], vol: ['record-vol','Chut… personne ne regarde.'], pluie: ['record','Il pleut du tofu !']}, CLES = Object.values(CARTES).map(c => c[0]);
+const CARTES = {prom: 'Trois mondes, neuf tofus d’or et une maison à retrouver.', vol: 'Chut… personne ne regarde.'}, CLES = ['record-vol'];
+// Avancée dans la promenade : niveaux ouverts et tofus d’or trouvés (3 par niveau)
+const balade = () => { const b = M.lire('prom', null); return {ouvert: Math.min(2, Math.max(0, b?.ouvert | 0)), or: Array.from({length: 9}, (_, i) => b?.or?.[i] ? 1 : 0), fini: !!b?.fini} };
 const notes = () => M.lire('notes', {}), nb = () => Object.keys(notes()).length, gagnes = () => S.filter(s => s[2] <= nb());
 
 /* Une tenue par jour, dessinée sur le repère du portrait (640 × 665) */
@@ -118,7 +120,7 @@ $('page').onclick = e => { const b = e.target.closest('button'); if (b) { Son.po
 
 /* Une copie à ranger dans Fichiers : mercis, photo et records */
 $('copier').onclick = async () => {
-  const d = jourCle(), t = JSON.stringify({mokka: 1, jour: d, notes: notes(), photo: M.lire('photo', null), records: CLES.map(k => M.lire(k, 0))});
+  const d = jourCle(), t = JSON.stringify({mokka: 1, jour: d, notes: notes(), photo: M.lire('photo', null), records: CLES.map(k => M.lire(k, 0)), prom: balade()});
   const f = new File([t], `mokka-${d}.txt`, {type: 'text/plain'}); let ok = true;
   if (navigator.canShare?.({files: [f]})) { try { await navigator.share({files: [f]}) } catch (e) { ok = false; if (e.name !== 'AbortError') ok = telecharge(f) } } else ok = telecharge(f);
   if (ok) { M.ecrire('copie', d); etatCopie(); Son.or() }
@@ -131,6 +133,7 @@ $('remettre').onchange = async e => {
   const n = notes(); let plus = 0; for (const [j, t] of Object.entries(c.notes)) if (/^\d{4}-\d\d-\d\d$/.test(j) && Array.isArray(t) && !n[j]) { const p = [0,1,2].map(i => typeof t[i] === 'string' ? t[i].slice(0, 160) : ''); if (p.some(Boolean)) { n[j] = p; plus++ } }
   let ok = M.ecrire('notes', n); if (!M.lire('photo', null) && /^data:image\/jpeg;base64,[\w+/=]+$/.test(c.photo || '')) ok = M.ecrire('photo', c.photo) && ok;
   CLES.forEach((k, i) => { const v = Number(c.records?.[i]); if (v > M.lire(k, 0)) M.ecrire(k, Math.floor(v)) });
+  if (c.prom && typeof c.prom === 'object') { const a = balade(), b = c.prom; M.ecrire('prom', {ouvert: Math.min(2, Math.max(a.ouvert, b.ouvert | 0)), or: a.or.map((v, i) => v || (b.or?.[i] ? 1 : 0)), fini: a.fini || !!b.fini}) }
   mercis(); $('ce').textContent = !ok ? 'La copie n’a pas pu être remise en entier : il manque de la place.' : plus ? `${plus} jour${plus > 1 ? 's' : ''} de mercis retrouvé${plus > 1 ? 's' : ''}\u00a0!` : 'Tout était déjà là.'; if (ok) Son.ronron();
 };
 
@@ -152,22 +155,49 @@ function taille() { const r = cv.getBoundingClientRect(); if (!r.width) return; 
 new ResizeObserver(taille).observe(cv);
 function boucle(n) {
   if ($('jeu').hidden || !qui) return; const dt = Math.min(.034, Math.max(0, (n - prec)/1000)), j = Jeux[qui]; prec = n;
-  const suite = j.maj(J, dt, !joue); g.clearRect(0, 0, cv.width, cv.height); j.dessin(J);
+  const suite = pause || j.maj(J, dt, !joue); g.clearRect(0, 0, cv.width, cv.height); j.dessin(J);
   if (joue) { j.hud(J); if (!suite) fin() } rid = requestAnimationFrame(boucle);
 }
 const lance = () => { cancelAnimationFrame(rid); prec = performance.now(); rid = requestAnimationFrame(boucle) };
-function choix() { qui = null; joue = false; cancelAnimationFrame(rid); g.clearRect(0, 0, cv.width, cv.height); $('menu').hidden = true; $('choix').hidden = false; $('cv').hidden = true;
-  $('cartes').innerHTML = Object.entries(CARTES).map(([k, [cle, mot]]) => { const r = M.lire(cle, 0); return `<button data-j="${k}"><img src="v-${k}.webp" alt=""><span><b>${Jeux[k].titre}</b>${r ? `Ton record : ${r}` : mot}</span></button>` }).join('') }
-function menu(k) { qui = k; joue = false; $('choix').hidden = true; $('cv').hidden = false; taille(); J = Jeux[k].neuf(); $('jt').textContent = Jeux[k].titre; $('jp').textContent = Jeux[k].aide; $('go').textContent = 'Jouer'; $('menu').hidden = false; lance() }
-function fin() { const n = Jeux[qui].score(J), c = CARTES[qui][0], r = M.lire(c, 0), neuf = n > r; M.ecrire(c, Math.max(r, n)); joue = false; J = Jeux[qui].neuf(); $('jt').textContent = neuf ? 'Record\u00a0!' : 'Encore une\u00a0?'; $('jp').textContent = Jeux[qui].fin(n) + (neuf ? ' Mokka va en parler toute la semaine.' : ` Ton record : ${r}.`); $('go').textContent = 'Rejouer'; $('menu').hidden = false }
+let niv = 0, pause = false;
+const scene = v => { joue = v; document.body.classList.toggle('plateforme', v && qui === 'prom'); $('pad').hidden = $('stop').hidden = !(v && qui === 'prom') };
+function choix() { qui = null; scene(false); cancelAnimationFrame(rid); g.clearRect(0, 0, cv.width, cv.height); $('menu').hidden = true; $('choix').hidden = false; $('cv').hidden = true;
+  const n = balade().or.reduce((a, b) => a + b), r = M.lire('record-vol', 0), infos = {prom: n ? `${n} tofu${n > 1 ? 's' : ''} d’or sur 9` : '', vol: r ? `Ton record : ${r}` : ''};
+  $('cartes').innerHTML = Object.keys(CARTES).map(k => `<button data-j="${k}"><img src="v-${k}.webp" alt=""><span><b>${Jeux[k].titre}</b>${infos[k] || CARTES[k]}</span></button>`).join('') }
+function niveaux() { const p = balade(); $('niv').hidden = qui !== 'prom'; if (qui !== 'prom') return;
+  $('niv').innerHTML = Jeux.prom.noms.map((m, i) => `<button data-n="${i}" ${i > p.ouvert ? 'disabled' : ''} ${i === niv ? 'aria-current="true"' : ''}><b>${i > p.ouvert ? ico('patte') : i+1}</b>${m}<span aria-label="${p.or.slice(i*3, i*3+3).reduce((a, b) => a + b)} tofus d’or sur 3">${[0,1,2].map(k => `<i class="${p.or[i*3+k] ? 'ok' : ''}"></i>`).join('')}</span></button>`).join('') }
+const neuf = cp => { pause = false; J = qui === 'prom' ? Jeux.prom.neuf(niv, cp) : Jeux[qui].neuf() };
+function menu(k) { qui = k; if (k === 'prom') niv = balade().ouvert; scene(false); $('choix').hidden = true; $('cv').hidden = false; taille(); neuf(); reprise = null; $('jt').textContent = Jeux[k].titre; $('jp').textContent = Jeux[k].aide; $('go').textContent = 'Jouer'; niveaux(); $('menu').hidden = false; lance() }
+let reprise = null;
+function fin() {
+  const avant = J, n = Jeux[qui].score(avant); let titre, mot, bouton = 'Rejouer'; reprise = null;
+  if (qui === 'prom') {
+    const p = balade(), t = avant.or.reduce((a, b) => a + b);
+    if (avant.gagne) { avant.or.forEach((v, i) => { if (v) p.or[niv*3+i] = 1 }); const suite = niv < 2; if (suite) p.ouvert = Math.max(p.ouvert, niv+1); else p.fini = true; M.ecrire('prom', p);
+      titre = suite ? 'À la maison\u00a0!' : 'Bravo Alice\u00a0!'; mot = `${n} croquettes, ${t} tofu${t > 1 ? 's' : ''} d’or sur 3. ` + (suite ? 'Mokka te dit merci pour la balade.' : 'Mokka a fait le tour du monde. Il dort déjà.'); if (suite) { niv++; bouton = 'Niveau suivant' } }
+    else { reprise = avant.cp; titre = 'Petite sieste\u00a0?'; mot = reprise ? 'Mokka repart de la dernière étape.' : 'Mokka se lèche une patte et y retourne.'; bouton = reprise ? 'Reprendre' : 'Réessayer' } }
+  else { const r = M.lire('record-vol', 0), rec = n > r; M.ecrire('record-vol', Math.max(r, n)); titre = rec ? 'Record\u00a0!' : 'Encore une\u00a0?'; mot = Jeux[qui].fin(n) + (rec ? ' Mokka va en parler toute la semaine.' : ` Ton record : ${r}.`) }
+  scene(false); neuf(); niveaux(); $('jt').textContent = titre; $('jp').textContent = mot; $('go').textContent = bouton; $('menu').hidden = false }
+$('niv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { Son.pop(); niv = +b.dataset.n; reprise = null; $('go').textContent = 'Jouer'; neuf(); niveaux() } };
+const arret = () => { if (!joue || qui !== 'prom') return; cmd({g: 0, d: 0, saut: 0, tient: 0}); marque(); scene(false); pause = true; niveaux(); $('jt').textContent = 'Pause câlin'; $('jp').textContent = 'Mokka ne bouge plus une moustache.'; $('go').textContent = 'Reprendre'; $('menu').hidden = false };
+$('stop').onclick = arret;
 $('cartes').onclick = e => { const b = e.target.closest('button'); if (b) { Son.pop(); menu(b.dataset.j) } };
 $('autres').onclick = () => { Son.pop(); choix() };
-$('go').onclick = () => { J = Jeux[qui].neuf(); joue = true; $('menu').hidden = true; Son.miaou(); lance() };
+$('go').onclick = () => { if (pause) pause = false; else neuf(reprise); scene(true); $('menu').hidden = true; Son.miaou(); lance() };
 const ou = e => e.clientX - cv.getBoundingClientRect().left;
 cv.onpointerdown = e => { if (!joue) return; try { cv.setPointerCapture(e.pointerId) } catch {} Jeux[qui].appui(J, true, ou(e)) };
 cv.onpointermove = e => { if (joue) Jeux[qui].bouge?.(J, ou(e)) }; cv.onpointerup = cv.onpointercancel = e => { if (joue) Jeux[qui].appui(J, false, ou(e)) }; cv.oncontextmenu = e => e.preventDefault();
-addEventListener('keydown', e => { if (!joue || e.repeat && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); Jeux[qui].appui(J, true, J.x) } else if (/Left|Right/.test(e.key)) Jeux[qui].bouge?.(J, J.cx + (e.key === 'ArrowLeft' ? -60 : 60)) });
-addEventListener('keyup', e => { if (joue && e.key === ' ') Jeux[qui].appui(J, false, J.x) });
+// Manette : le pouce gauche glisse d'une flèche à l'autre, le droit saute
+const cmd = o => { if (joue && J.cmd) Object.assign(J.cmd, o) }, marque = () => { $('pg').classList.toggle('on', !!J?.cmd?.g); $('pd').classList.toggle('on', !!J?.cmd?.d); $('ps').classList.toggle('on', !!J?.cmd?.tient) };
+const sens = e => { const r = $('dir').getBoundingClientRect(), d = e.clientX > r.left + r.width/2; cmd({g: !d, d}); marque() };
+$('dir').onpointerdown = e => { e.preventDefault(); try { $('dir').setPointerCapture(e.pointerId) } catch {} sens(e) };
+$('dir').onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) sens(e) };
+$('dir').onpointerup = $('dir').onpointercancel = () => { cmd({g: 0, d: 0}); marque() };
+const saute = v => { cmd(v ? {saut: 1, tient: 1} : {tient: 0}); marque() };
+for (const z of [$('ps'), cv]) { z.addEventListener('pointerdown', e => { if (joue && qui === 'prom') { e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch {} saute(true) } }); for (const t of ['pointerup','pointercancel']) z.addEventListener(t, () => { if (joue && qui === 'prom') saute(false) }) }
+$('pad').oncontextmenu = e => e.preventDefault(); $('pad').addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+const touche = (e, v) => { if (!joue || e.repeat) return; const k = e.key; if (qui === 'vol') { if (k === ' ') { e.preventDefault(); Jeux.vol.appui(J, v) } return } if (k === 'ArrowLeft') cmd({g: v}); else if (k === 'ArrowRight') cmd({d: v}); else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); saute(v) } marque() };
+addEventListener('keydown', e => touche(e, true)); addEventListener('keyup', e => touche(e, false));
 
 /* Navigation */
 function voir(v) {
@@ -176,7 +206,7 @@ function voir(v) {
   ({auj: aujourdhui, mercis, album, jeu: () => joue ? lance() : choix()})[v]();
 }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { Son.pop(); voir(b.dataset.v) } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { prec = performance.now(); if ($('calin').open) respire(true); if (affiche !== jourCle()) voir('auj') } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) arret(); else { prec = performance.now(); if ($('calin').open) respire(true); if (affiche !== jourCle()) voir('auj') } });
 $('ciel').innerHTML = Array.from({length: 9}, (_, i) => `<i style="left:${(i*37+6) % 96}%;width:${14 + i*5 % 15}px;animation-duration:${17 + i*7 % 15}s;animation-delay:-${i*5}s">${ico('patte')}</i>`).join('');
 voir('auj'); window.mokkaTest = () => ({J, joue, qui});
 }
