@@ -142,11 +142,11 @@ const DOUX = ['Tu n’as rien à réussir, là, tout de suite.','Pose ton télé
 let douxI = 0, souffle = 0, veilleur;
 const doux = () => { $('dm').textContent = DOUX[douxI++ % DOUX.length]; $('dm').style.animation = 'none'; void $('dm').offsetWidth; $('dm').style.animation = '' };
 // quatre temps pour inspirer, six pour souffler
-function respire(inspire) { clearTimeout(souffle); if (!$('calin').open || document.hidden) return; $('calin').dataset.s = inspire ? 'in' : 'out'; $('ds').textContent = inspire ? 'Inspire…' : 'Souffle…'; if (!inspire) Son.ronron(5.500); souffle = setTimeout(respire, inspire ? 4000 : 6000, !inspire) }
-$('dur').onclick = async () => { douxI = Math.floor(Math.random()*DOUX.length); doux(); $('calin').showModal(); Son.ronron(3); delete $('calin').dataset.s; $('ds').textContent = 'Viens là.'; souffle = setTimeout(respire, 2200, true); try { veilleur = await navigator.wakeLock?.request('screen') } catch {} };
+function respire(inspire) { clearTimeout(souffle); if (!$('calin').open || document.hidden) return; $('calin').dataset.s = inspire ? 'in' : 'out'; $('ds').textContent = inspire ? 'Inspire…' : 'Souffle…'; Son.ronron(14, 1); Son.volume(inspire ? .55 : 1, inspire ? 2.500 : 1.200); souffle = setTimeout(respire, inspire ? 4000 : 6000, !inspire) }
+$('dur').onclick = async () => { douxI = Math.floor(Math.random()*DOUX.length); doux(); $('calin').showModal(); Son.ronron(14, .9); delete $('calin').dataset.s; $('ds').textContent = 'Viens là.'; souffle = setTimeout(respire, 2200, true); try { veilleur = await navigator.wakeLock?.request('screen') } catch {} };
 $('encore').onclick = () => { doux(); const r = $('dd').getBoundingClientRect(); pluie(r.x + r.width/2, r.y + r.height/2, 5, ['coeur'], 150) };
 $('mieux').onclick = () => $('calin').close();
-$('calin').addEventListener('close', () => { clearTimeout(souffle); veilleur?.release?.().catch?.(() => {}); veilleur = null; $('salut').textContent = 'Je reste à côté.'; setTimeout(() => { if (!document.hidden && !$('auj').hidden) aujourdhui() }, 3500) });
+$('calin').addEventListener('close', () => { Son.chut(1.400); clearTimeout(souffle); veilleur?.release?.().catch?.(() => {}); veilleur = null; $('salut').textContent = 'Je reste à côté.'; setTimeout(() => { if (!document.hidden && !$('auj').hidden) aujourdhui() }, 3500) });
 
 /* Jeux : Mokka joue seul derrière le menu, puis c'est à elle */
 const cv = $('cv'), g = cv.getContext('2d'); let qui = null, J = null, joue = false, rid = 0, prec = 0;
@@ -189,12 +189,13 @@ cv.onpointerdown = e => { if (!joue) return; try { cv.setPointerCapture(e.pointe
 cv.onpointermove = e => { if (joue) Jeux[qui].bouge?.(J, ou(e)) }; cv.onpointerup = cv.onpointercancel = e => { if (joue) Jeux[qui].appui(J, false, ou(e)) }; cv.oncontextmenu = e => e.preventDefault();
 // Manette : le pouce gauche glisse d'une flèche à l'autre, le droit saute
 const cmd = o => { if (joue && J.cmd) Object.assign(J.cmd, o) }, marque = () => { $('pg').classList.toggle('on', !!J?.cmd?.g); $('pd').classList.toggle('on', !!J?.cmd?.d); $('ps').classList.toggle('on', !!J?.cmd?.tient) };
-const sens = e => { const r = $('dir').getBoundingClientRect(), d = e.clientX > r.left + r.width/2; cmd({g: !d, d}); marque() };
-$('dir').onpointerdown = e => { e.preventDefault(); try { $('dir').setPointerCapture(e.pointerId) } catch {} sens(e) };
-$('dir').onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) sens(e) };
-$('dir').onpointerup = $('dir').onpointercancel = () => { cmd({g: 0, d: 0}); marque() };
+// Le milieu des flèches suit le pouce : un petit glissement suffit pour faire demi-tour
+let pivot = 0, doigt = null; const sens = e => { const x = e.clientX - pivot; if (Math.abs(x) > 5) cmd({g: x < 0, d: x > 0}); if (x > 26) pivot = e.clientX - 26; if (x < -26) pivot = e.clientX + 26; marque() };
+$('dir').onpointerdown = e => { e.preventDefault(); try { $('dir').setPointerCapture(e.pointerId) } catch {} doigt = e.pointerId; pivot = ($('pg').getBoundingClientRect().left + $('pd').getBoundingClientRect().right)/2; sens(e) };
+$('dir').onpointermove = e => { if (e.pointerId === doigt) sens(e) };
+$('dir').onpointerup = $('dir').onpointercancel = e => { if (e.pointerId !== doigt) return; doigt = null; cmd({g: 0, d: 0}); marque() };
 const saute = v => { cmd(v ? {saut: 1, tient: 1} : {tient: 0}); marque() };
-for (const z of [$('ps'), cv]) { z.addEventListener('pointerdown', e => { if (joue && qui === 'prom') { e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch {} saute(true) } }); for (const t of ['pointerup','pointercancel']) z.addEventListener(t, () => { if (joue && qui === 'prom') saute(false) }) }
+$('ps').onpointerdown = e => { e.preventDefault(); try { $('ps').setPointerCapture(e.pointerId) } catch {} saute(true) }; $('ps').onpointerup = $('ps').onpointercancel = () => saute(false);
 $('pad').oncontextmenu = e => e.preventDefault(); $('pad').addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 const touche = (e, v) => { if (!joue || e.repeat) return; const k = e.key; if (qui === 'vol') { if (k === ' ') { e.preventDefault(); Jeux.vol.appui(J, v) } return } if (k === 'ArrowLeft') cmd({g: v}); else if (k === 'ArrowRight') cmd({d: v}); else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); saute(v) } marque() };
 addEventListener('keydown', e => touche(e, true)); addEventListener('keyup', e => touche(e, false));
@@ -206,7 +207,7 @@ function voir(v) {
   ({auj: aujourdhui, mercis, album, jeu: () => joue ? lance() : choix()})[v]();
 }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { Son.pop(); voir(b.dataset.v) } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) arret(); else { prec = performance.now(); if ($('calin').open) respire(true); if (affiche !== jourCle()) voir('auj') } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { arret(); Son.chut(.1) } else { prec = performance.now(); if ($('calin').open) respire(true); if (affiche !== jourCle()) voir('auj') } });
 $('ciel').innerHTML = Array.from({length: 9}, (_, i) => `<i style="left:${(i*37+6) % 96}%;width:${14 + i*5 % 15}px;animation-duration:${17 + i*7 % 15}s;animation-delay:-${i*5}s">${ico('patte')}</i>`).join('');
 voir('auj'); window.mokkaTest = () => ({J, joue, qui});
 }

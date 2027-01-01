@@ -131,14 +131,16 @@ const Son = {
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t + .08); g.gain.linearRampToValueAtTime(.0001, t + .52);
     o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + .55);
   },
-  ronron(duree = 1.8) {
-    const c = this.ctx(); if (!c || this.r > c.currentTime) return;
-    const t = c.currentTime, n = c.sampleRate * duree, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) { const s = i / c.sampleRate; d[i] = (Math.random()*2-1) * Math.pow(.5 + .5*Math.sin(s*2*Math.PI*25), 3) * Math.sin(Math.PI * s / duree) }
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = b; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = .8;
-    s.connect(f).connect(g).connect(c.destination); s.start(t); this.r = t + duree;
-  }
+  // Le vrai ronron : une boucle dont on monte et baisse le volume
+  async ronron(duree = 1.8, v = 1) {
+    const c = this.ctx(); if (!c) return; this.fin = Math.max(this.fin || 0, c.currentTime + duree);
+    if (!this.rr) this.rr = new Promise(ok => { const o = Uint8Array.from(atob(RONRON.son), x => x.charCodeAt(0)).buffer; c.decodeAudioData(o, ok, () => ok(null)) });
+    const b = await this.rr; if (!b || !this.actif) return;
+    if (!this.r) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + RONRON.duree; g.gain.value = .0001; s.connect(g).connect(c.destination); s.start(0, .1 + Math.random()*RONRON.duree); this.r = {s, g} }
+    this.volume(v, .35); clearTimeout(this.rt); this.rt = setTimeout(() => this.chut(), Math.max(50, (this.fin - c.currentTime)*1000));
+  },
+  volume(v, d = .5) { if (!this.r) return; const p = this.r.g.gain, t = this.c.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, d/3) },
+  chut(d = .9) { clearTimeout(this.rt); this.fin = 0; if (!this.r) return; const {s} = this.r; this.volume(.0001, d); this.r = null; s.stop(this.c.currentTime + d*2) }
 };
 
 const installee = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
