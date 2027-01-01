@@ -1,1 +1,13 @@
 # Mokka
+
+Un petit mot de Mokka chaque jour, un carnet de mercis, un album de stickers et une pluie de tofu.
+
+## Installer sur iPhone
+
+1. Ouvrir https://mokkafitz.github.io/Mokka/ dans Safari.
+2. Toucher Partager, puis « Sur l’écran d’accueil », puis « Ajouter ».
+3. Ouvrir ensuite Mokka depuis son icône : les mercis et la photo restent sur le téléphone.
+
+## Modifier
+
+Les textes sont dans `mokka.js`, l’appli dans `appli.js`, le style dans `mokka.css`. Après une modification, augmenter le numéro `mokka-2` dans `sw.js`.
