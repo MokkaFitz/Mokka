@@ -16,6 +16,7 @@
     <div class="halo" aria-hidden="true"></div>
     <button id="chat" aria-label="Caresser Mokka"><span class="resp"><img id="img" src="s-coucou.webp" alt="Mokka" draggable="false"><svg id="tenue" viewBox="0 0 640 665" aria-hidden="true"></svg></span></button>
     <button id="dur"><svg viewBox="0 0 40 40"><use href="#i-coeur"/><g transform="rotate(-28 20 14)"><rect x="9" y="9" width="22" height="9" rx="4.500" fill="#ffe3c2" stroke="#4a2a63" stroke-width="1.600"/><path d="M17 9v9M23 9v9" stroke="#e0b98c" stroke-width="1.300"/></g></svg>Dure journée ?</button>
+    <button class="bourse" id="garde" data-mot="Tenues" aria-label="Garde-robe de Mokka"></button>
     <div class="jauge" id="jauge" role="img" aria-label="Ronronomètre"></div>
     <div class="carte" id="carte"></div>
   </div>
@@ -31,11 +32,11 @@
   <div class="copie"><h2>Mettre à l’abri</h2><p id="ce" role="status"></p><div><button id="copier">Garder une copie</button><label>Remettre une copie<input type="file" id="remettre" accept=".txt,text/plain"></label></div><small>Choisis « Enregistrer dans Fichiers ».</small></div>
 </section>
 <section class="vue" id="jeu" hidden>
-  <div id="choix"><header><div><h1>On joue ?</h1><p>Mokka a déjà commencé.</p></div></header><div id="cartes"></div></div>
+  <div id="choix"><header><div><h1>On joue ?</h1><p>Mokka a déjà commencé.</p></div><button class="bourse pilule" aria-label="Garde-robe de Mokka"></button></header><div id="cartes"></div></div>
   <canvas id="cv" aria-label="Jeu avec Mokka" hidden></canvas>
   <div class="menu" id="menu" hidden><h2 id="jt"></h2><p id="jp"></p><div id="niv" hidden></div><div><button id="autres">Autres jeux</button><button class="gros" id="go">Jouer</button></div></div>
   <button id="stop" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke="#4a2a63" stroke-width="4" stroke-linecap="round"/></svg></button>
-  <div id="pad" hidden><div id="dir"><b id="pg"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></b><b id="pd"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></b></div><button id="pl" aria-label="Lancer la pelote"><b><img src="b-pelote.webp" alt=""></b></button><button id="ps" aria-label="Sauter"><b><svg viewBox="0 0 40 40"><use href="#i-patte"/></svg></b></button></div></section>
+  <div id="pad" hidden><p id="guide" role="status" hidden></p><div id="dir"><b id="pg"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></b><b id="pd"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></b></div><button id="pl" aria-label="Lancer la pelote"><b><img src="b-pelote.webp" alt=""></b></button><button id="ps" aria-label="Sauter"><b><svg viewBox="0 0 40 40"><use href="#i-patte"/></svg></b></button></div></section>
 <section class="vue" id="album" hidden>
   <header><div><h1>L’album</h1><p id="etat"></p></div></header>
   <div class="barre"><i id="prog"></i></div>
@@ -44,6 +45,7 @@
 </main>
 <nav><button data-v="auj"><svg viewBox="0 0 40 40"><use href="#i-chat"/></svg>Mokka</button><button data-v="mercis"><svg viewBox="0 0 40 40"><use href="#i-coeur"/></svg>Mercis</button><button data-v="jeu"><svg viewBox="0 0 40 40"><use href="#i-tofu"/></svg>Jouer</button><button data-v="album"><svg viewBox="0 0 40 40"><use href="#i-etoile"/></svg>Album</button></nav>
 <dialog id="calin" aria-label="Un câlin de Mokka"><div id="dd"><i></i><i></i><img src="s-dodo.webp" alt="Mokka dort en souriant"></div><h2 id="ds" role="status"></h2><p id="dm"></p><button class="gros" id="mieux">Ça va un peu mieux</button><button id="encore">Un autre mot</button></dialog>
+<dialog id="boutique" aria-label="La garde-robe de Mokka"><header><h2>Sa garde-robe</h2><span class="solde"><svg viewBox="0 0 40 28" class="pn"><path d="M27 4C17 4 13 9 10 12L3 6q-2 8 0 16l7-6c3 3 7 8 17 8q11-3 11-10T27 4z" fill="#ffc62e" stroke="#4a2a63" stroke-width="2.600" stroke-linejoin="round"/></svg><b class="combien"></b></span></header><p id="mot" role="status"></p><div id="rayon"></div><button class="gros" id="range">Refermer</button></dialog>
 <dialog id="zoom"><button id="zf" aria-label="Fermer"><img id="zi" alt=""><h2 id="zt"></h2><p id="zp"></p></button></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <g id="visage"><circle cx="14.500" cy="22" r="2.100" fill="#4a2a63"/><circle cx="25.500" cy="22" r="2.100" fill="#4a2a63"/><path d="M18 24q2 2.600 4 0" fill="none" stroke="#4a2a63" stroke-width="1.600" stroke-linecap="round"/><g fill="#ff7fa5" opacity=".75"><ellipse cx="11" cy="25.500" rx="2.400" ry="1.500"/><ellipse cx="29" cy="25.500" rx="2.400" ry="1.500"/></g></g>
