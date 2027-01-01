@@ -1,5 +1,7 @@
 {
 const $ = i => document.getElementById(i), M = memoire('mokka-carnet-');
+// Nouveau départ, une seule fois par téléphone : les jeux repartent de zéro. Mercis, photo et stickers de mercis restent.
+if (M.lire('depart', 0) < 1) { for (const k of ['prom','bourse','defis','record-vol','appris','stickers-vus','merci-paye']) try { localStorage.removeItem('mokka-carnet-' + k) } catch {} M.ecrire('depart', 1) }
 const ico = (n, c = '') => `<svg viewBox="0 0 40 40" class="${c}"><use href="#i-${n}"/></svg>`;
 const esc = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 // fichier, nom, jours notés pour le gagner, légende
